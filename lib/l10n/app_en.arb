@@ -1,0 +1,23 @@
+{
+  "app": "Bhagavad Gita",
+  "chapter": "Chapter {chapterNumber}",
+  "@chapter": {
+    "placeholder": {
+      "type": "int",
+      "example": "1"
+    }
+  },
+  "shloka": "Shloka {shlokaNumber}",
+  "@shloka": {
+    "placeholder": {
+      "type": "int",
+      "example": "1"
+    }
+  },
+  "read": "Read",
+  "allShlokas": "All Shlokas",
+  "meaning": "Meaning",
+  "summary": "Summary",
+  "commentary": "Commentary",
+  "translation": "Translation"
+}

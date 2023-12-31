@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "bhagavad-gita-india"
+  },
+  "targets": {
+    "bhagavad-gita-india": {
+      "hosting": {
+        "shrimadbhagavadgita": [
+          "shrimadbhagavadgita.web.app"
+        ],
+        "bhagavad-gita-india": [
+          "bhagavad-gita-india.web.app"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
