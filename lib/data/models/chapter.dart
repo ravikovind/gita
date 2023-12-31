@@ -10,7 +10,7 @@ class Chapter extends Equatable {
     this.summary,
     this.translation,
     this.transliteration,
-    this.sloks = const <Shloka>[],
+    this.shlokas = const <Shloka>[],
   });
 
   /// [chapterNumber] is the chapter number of the chapter.
@@ -34,9 +34,8 @@ class Chapter extends Equatable {
   /// [transliteration] is the transliteration of the chapter.
   final String? transliteration;
 
-  /// [sloks] is the list of verses in the chapter.
-  final List<Shloka> sloks;
-
+  /// [shlokas] is the list of verses in the chapter.
+  final List<Shloka> shlokas;
 
   /// [fromJson] method converts the json data to [Chapter] object.
   factory Chapter.fromJson(Map<String, dynamic> json) => Chapter(
@@ -47,11 +46,10 @@ class Chapter extends Equatable {
         summary: Meaning.fromJson(json["summary"] ?? {}),
         translation: json["translation"],
         transliteration: json["transliteration"],
-        sloks: List<Shloka>.from(
-          json["slok"]?.map((x) => Shloka.fromJson(x)) ?? <Shloka>[],
+        shlokas: List<Shloka>.from(
+          json["shlokas"]?.map((x) => Shloka.fromJson(x)) ?? <Shloka>[],
         ),
       );
-
 
   /// [toJson] method converts the [Chapter] object to json data.
   Map<String, dynamic> toJson() => {
@@ -62,13 +60,12 @@ class Chapter extends Equatable {
         "summary": summary?.toJson(),
         "translation": translation,
         "transliteration": transliteration,
-        "slok": sloks.map((x) => x.toJson()).toList(),
+        "shlokas": shlokas.map((x) => x.toJson()).toList(),
       };
 
-  
   /// [copyWith] method is used to create a copy of the [Chapter] object with the
   /// provided values.
-  
+
   Chapter copyWith({
     int? chapterNumber,
     int? versesCount,
@@ -77,7 +74,7 @@ class Chapter extends Equatable {
     Meaning? summary,
     String? translation,
     String? transliteration,
-    List<Shloka>? sloks,
+    List<Shloka>? shlokas,
   }) {
     return Chapter(
       chapterNumber: chapterNumber ?? this.chapterNumber,
@@ -87,11 +84,9 @@ class Chapter extends Equatable {
       summary: summary ?? this.summary,
       translation: translation ?? this.translation,
       transliteration: transliteration ?? this.transliteration,
-      sloks: sloks ?? this.sloks,
+      shlokas: shlokas ?? this.shlokas,
     );
   }
-
-  
 
   @override
   List<Object?> get props => [
@@ -102,7 +97,7 @@ class Chapter extends Equatable {
         summary,
         translation,
         transliteration,
-        sloks,
+        shlokas,
       ];
 }
 

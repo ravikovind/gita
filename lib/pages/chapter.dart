@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-// import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gita/core/utils/extenstions.dart';
-import 'package:gita/data/models/chapter.dart';
-// import 'package:gita/gita/gita_bloc.dart';
-import 'package:gita/pages/shloka.dart';
+import 'package:gita/gita/gita_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChapterPage extends StatelessWidget {
@@ -12,13 +10,17 @@ class ChapterPage extends StatelessWidget {
     required this.chapter,
   });
 
-  final Chapter chapter;
+  final int chapter;
 
   @override
   build(BuildContext context) {
     final locale = Localizations.localeOf(context);
+    final chapters = context.read<GitaBloc>().state.chapters;
+    final chapter = chapters.firstWhere(
+      (element) => element.chapterNumber == this.chapter,
+    );
     final number = chapter.chapterNumber ?? 0;
-    final shloks = chapter.sloks;
+    final shloks = chapter.shlokas;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -53,17 +55,7 @@ class ChapterPage extends StatelessWidget {
               final slok = shloks[index];
               return ListTile(
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      fullscreenDialog: true,
-                      builder: (BuildContext context) {
-                        return ShlokaPage(
-                          shloka: slok,
-                        );
-                      },
-                    ),
-                  );
+                 
                 },
                 trailing: Text(AppLocalizations.of(context)?.read ?? ""),
                 title: Text(

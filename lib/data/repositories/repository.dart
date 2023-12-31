@@ -1,13 +1,8 @@
 import 'package:gita/data/models/chapter.dart';
-import 'package:gita/data/models/shloka.dart';
 import 'package:gita/data/services/service.dart';
 
 abstract class Repository {
   Future<List<Chapter>> chapters();
-  Future<Shloka> sholka(
-    int ch,
-    int sk,
-  );
 }
 
 class RepositoryImpl implements Repository {
@@ -18,14 +13,4 @@ class RepositoryImpl implements Repository {
 
   @override
   Future<List<Chapter>> chapters() => service.chapters();
-
-  @override
-  Future<Shloka> sholka(
-    int ch,
-    int sk,
-  ) =>
-      service.sholka(
-        ch,
-        sk,
-      );
 }

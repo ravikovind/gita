@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gita/core/utils/extenstions.dart';
-import 'package:gita/data/models/shloka.dart';
+import 'package:gita/gita/gita_bloc.dart';
 
 class ShlokaPage extends StatelessWidget {
-  const ShlokaPage({super.key, required this.shloka});
-  final Shloka shloka;
+  const ShlokaPage({super.key, required this.shloka, required this.chapter});
+  final int chapter;
+  final int shloka;
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
+    final chapters = context.read<GitaBloc>().state.chapters;
+    final chapter = chapters.firstWhere(
+      (element) => element.chapterNumber == this.chapter,
+    );
+    final shloks = chapter.shlokas;
+    final shloka = shloks[this.shloka - 1];
     return Scaffold(
       appBar: AppBar(
         title: Text(

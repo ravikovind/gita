@@ -164,7 +164,7 @@ class HomePage extends StatelessWidget {
                           fullscreenDialog: true,
                           builder: (context) {
                             return ChapterPage(
-                              chapter: chapter,
+                              chapter: chapter.chapterNumber ?? 0,
                             );
                           },
                         ),
