@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gita",
+      "sha256_cert_fingerprints": [
+        "99:3D:0E:FB:59:97:79:60:88:D6:D2:64:24:C8:EC:17:37:BB:C8:37:10:DF:DB:B9:91:7F:49:D0:7D:00:21:7D",
+        "59:1D:88:D7:78:FD:BB:DD:E9:3E:EA:7B:40:E7:B4:A0:6E:D7:6F:F4:55:03:B5:2E:05:FB:4F:BE:F9:E7:8D:C9",
+        "D9:96:CA:A6:D1:19:23:1C:48:DC:20:46:7D:0B:F9:25:16:82:81:4C:0C:B8:62:7C:A9:9B:27:5B:65:CC:F3:FA"
+      ]
+    }
+  }
+]

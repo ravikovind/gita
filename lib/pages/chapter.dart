@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gita/core/utils/extenstions.dart';
+import 'package:gita/data/models/chapter.dart';
 import 'package:gita/gita/gita_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gita/widgets/not_found.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ChapterPage extends StatelessWidget {
   const ChapterPage({
@@ -15,12 +21,23 @@ class ChapterPage extends StatelessWidget {
   @override
   build(BuildContext context) {
     final locale = Localizations.localeOf(context);
-    final chapters = context.read<GitaBloc>().state.chapters;
+    final state = context.watch<GitaBloc>().state;
+    final chapters = state.chapters;
+    final completed = state.completed;
     final chapter = chapters.firstWhere(
       (element) => element.chapterNumber == this.chapter,
+      orElse: () => const Chapter(),
     );
+
+    if (chapter.chapterNumber == null) {
+      return const NotFound();
+    }
+
     final number = chapter.chapterNumber ?? 0;
-    final shloks = chapter.shlokas;
+    final shlokas = chapter.shlokas;
+    final done = completed.keys.contains(number);
+    final completedVerses = completed[number] ?? <int>[];
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -30,6 +47,52 @@ class ChapterPage extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
         ),
+        actions: [
+          Checkbox.adaptive(
+            value: done,
+            onChanged: (value) {
+              if (value == true) {
+                context.read<GitaBloc>().add(Read(chapter.copyWith(
+                    shlokas: shlokas
+                        .where((element) =>
+                            completedVerses.contains(element.verseNumber))
+                        .toList())));
+              } else {
+                context.read<GitaBloc>().add(UnRead(chapter.copyWith(
+                    shlokas: shlokas
+                        .where((element) =>
+                            completedVerses.contains(element.verseNumber))
+                        .toList())));
+              }
+            },
+          ),
+
+          /// share button
+          IconButton(
+            onPressed: () async {
+              final url = 'https://shrimadbhagavadgita.web.app/chapter/$number';
+              if (kIsWeb) {
+                await Clipboard.setData(ClipboardData(text: url)).then(
+                  (value) => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Copied to clipboard/क्लिपबोर्ड पर कॉपी किया गया',
+                      ),
+                    ),
+                  ),
+                );
+                return;
+              }
+
+              await Share.share(
+                url,
+                subject:
+                    "${AppLocalizations.of(context)?.chapter(number) ?? "अध्याय [Chapter] ${chapter.chapterNumber}"}: ${chapter.title(locale)}",
+              );
+            },
+            icon: const Icon(Icons.share),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
@@ -42,31 +105,57 @@ class ChapterPage extends StatelessWidget {
           ),
           Text(
             AppLocalizations.of(context)?.allShlokas ?? "श्लोक [Verse]",
-            style: const TextStyle(
-              fontSize: 32.0,
-              color: Colors.orange,
-            ),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
           ),
           ListView.builder(
-            itemCount: shloks.length,
+            itemCount: shlokas.length,
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (BuildContext context, int index) {
-              final slok = shloks[index];
+              final shlok = shlokas[index];
+              final verse = shlok.verseNumber ?? 0;
+              final done = completedVerses.contains(verse);
               return ListTile(
-                onTap: () {
-                 
-                },
-                trailing: Text(AppLocalizations.of(context)?.read ?? ""),
-                title: Text(
-                  AppLocalizations.of(context)?.shloka(index + 1) ??
-                      "श्लोक [Verse] ${index + 1}",
+                contentPadding: EdgeInsets.zero,
+                onTap: () => context.pushNamed(
+                  'shloka',
+                  pathParameters: {
+                    'chapter': number.toString(),
+                    'verse': verse.toString(),
+                  },
+                ),
+                trailing: Text(
+                  AppLocalizations.of(context)?.read ?? "",
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
+                        color: done
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.onBackground,
                       ),
                 ),
+                title: RichText(
+                  text: TextSpan(
+                    text: AppLocalizations.of(context)?.shloka(verse) ??
+                        "श्लोक [Verse] $verse",
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                    children: [
+                      TextSpan(
+                        text: done ? " ✓" : "",
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.normal,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
                 subtitle: Text(
-                  slok.metaOf(locale),
+                  shlok.metaOf(locale),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),

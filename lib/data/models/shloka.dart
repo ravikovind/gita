@@ -30,14 +30,14 @@ Bhagavad-Gita-API is A lightweight Node.js based Bhagavad Gita API server
 
 - **Endpoint** `https://vedicscripturesapi.herokuapp.com/`
 
-2. to get SVG of Random gita Slok(Verse)
+2. to get SVG of Random gita shlok(Verse)
 
 - **Endpoint** `https://vedicscripturesapi.herokuapp.com/gita.svg`
 
 - **Response**
 ![bhagavad-gita-api](https://vedicscripturesapi.herokuapp.com/gita.svg)
 
-3. to get Random gita Slok(Verse)
+3. to get Random gita shlok(Verse)
 
 - **Endpoint** `https://vedicscripturesapi.herokuapp.com/gita`
 
@@ -74,14 +74,14 @@ Bhagavad-Gita-API is A lightweight Node.js based Bhagavad Gita API server
 - **Endpoint** `https://vedicscripturesapi.herokuapp.com/gita{/cp}`
 
 *:ch - Adhyay(chapter) number*
-*:vr - Slok(verse) number*
+*:vr - shlok(verse) number*
 
 - **Response**
 ```json
 {
   "meta": "Bhagavad Gita Chapter 18 Verse 77",
   "metahi": "भगवद् गीता 18.77",
-  "slok": "तच्च संस्मृत्य संस्मृत्य रूपमत्यद्भुतं हरेः।विस्मयो मे महान् राजन् हृष्यामि च पुनः पुनः।।18.77।। ",
+  "shlok": "तच्च संस्मृत्य संस्मृत्य रूपमत्यद्भुतं हरेः।विस्मयो मे महान् राजन् हृष्यामि च पुनः पुनः।।18.77।। ",
   "htsrsd": "।।18.77।।हे राजन् भगवान् श्रीकृष्णके उस अत्यन्त अद्भुत विराट्रूपको याद करकरके मेरेको बड़ा भारी आश्चर्य हो रहा है और मैं बारबार हर्षित हो रहा हूँ। ",
   "htstma": "।।18.77।। हे राजन श्री हरि के अति अद्भुत रूप को भी पुन पुन स्मरण करके मुझे महान् विस्मय होता है और मैं बारम्बार हर्षित हो रहा हूँ।। ",
   "transliteration": "Taccha samsmritya samsmritya roopamatyadbhutam hareh;\nVismayo me mahaan raajan hrishyaami cha punah punah. ",
@@ -109,7 +109,7 @@ Bhagavad-Gita-API is A lightweight Node.js based Bhagavad Gita API server
 
 - **metahi** : meta in Hindi
 
-- **slok** :  slok 
+- **shlok** :  shlok 
 	source : GEETA PRESS GORAKHPUR's **SHRIMAD BHAGWAT GITA** https://www.gitapress.org/
 
 - **htsrsd** : Hindi Translation by **Swami Ramsukhdas Ji** 
@@ -118,10 +118,10 @@ Bhagavad-Gita-API is A lightweight Node.js based Bhagavad Gita API server
 - **htstma** : Hindi Translation by **Swami Tejomayananda Saraswati Ji**
 	- source : http://www.chinmayamission.com/the-holy-gita/
 
-- **transliteration** :  slok to English Transliteration 
+- **transliteration** :  shlok to English Transliteration 
 	- source : **Bhagavad Gita As It Is** Original by **Shree Prabhupada Ji** https://www.asitis.com/
 
-- **englishmeaning** :  slok to English Translation (source : wiki) 
+- **englishmeaning** :  shlok to English Translation (source : wiki) 
 	- source : **Bhagavad Gita As It Is** Original by **Shree Prabhupada Ji** https://www.asitis.com/
 
 - **hcsrsd** : Hindi Commentary by **Swami Ram Sukhdas Ji**
@@ -212,9 +212,10 @@ import 'package:equatable/equatable.dart';
 
 class Shloka extends Equatable {
   const Shloka({
+    this.verseNumber,
     this.meta,
     this.metahi,
-    this.slok,
+    this.shlok,
     this.htsrsd,
     this.htstma,
     this.transliteration,
@@ -235,13 +236,16 @@ class Shloka extends Equatable {
     this.kumar,
   });
 
-  /// [slok] is slok in
-  final String? slok;
+  /// [verseNumber] is verse number of shlok
+  final int? verseNumber;
 
-  /// [transliteration] is transliteration of slok in english
+  /// [shlok] is shlok in
+  final String? shlok;
+
+  /// [transliteration] is transliteration of shlok in english
   final String? transliteration;
 
-  /// [englishmeaning] is english meaning of slok
+  /// [englishmeaning] is english meaning of shlok
   final String? englishmeaning;
 
   /// [htsrsd] Hindi Translation by **Swami Ramsukhdas Ji**
@@ -292,16 +296,17 @@ class Shloka extends Equatable {
   /// [kumar]  English Commentary by Kumara Vaishnava Sampradaya
   final String? kumar;
 
-  /// [meta] is meta of slok in english
+  /// [meta] is meta of shlok in english
   final String? meta;
 
-  /// [metahi] is meta of slok in hindi
+  /// [metahi] is meta of shlok in hindi
   final String? metahi;
 
   factory Shloka.fromJson(Map<String, dynamic> json) => Shloka(
+        verseNumber: int.tryParse('${json["verse_number"]}'),
         meta: json["meta"]?.toString(),
         metahi: json["metahi"]?.toString(),
-        slok: json["slok"]?.toString(),
+        shlok: json["shlok"]?.toString(),
         htsrsd: json["htsrsd"]?.toString(),
         htstma: json["htstma"]?.toString(),
         transliteration: json["transliteration"]?.toString(),
@@ -323,9 +328,10 @@ class Shloka extends Equatable {
       );
 
   Map<String, dynamic> toJson() => {
+        "verse_number": verseNumber,
         "meta": meta,
         "metahi": metahi,
-        "slok": slok,
+        "shlok": shlok,
         "htsrsd": htsrsd,
         "htstma": htstma,
         "transliteration": transliteration,
@@ -346,12 +352,12 @@ class Shloka extends Equatable {
         "kumar": kumar,
       };
 
-
   @override
   List<Object?> get props => [
+        verseNumber,
         meta,
         metahi,
-        slok,
+        shlok,
         htsrsd,
         htstma,
         transliteration,
@@ -371,5 +377,4 @@ class Shloka extends Equatable {
         shri,
         kumar,
       ];
-
 }

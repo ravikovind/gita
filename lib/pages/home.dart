@@ -3,11 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/gita/gita_bloc.dart';
 import 'package:gita/localization/localization_bloc.dart';
-import 'package:gita/pages/chapter.dart';
-import 'package:gita/pages/setting.dart';
 import 'package:gita/theme/theme_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:gita/widgets/animated_text.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -35,16 +34,9 @@ class HomePage extends StatelessWidget {
             icon: const Icon(
               Icons.settings,
             ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const Settings();
-                  },
-                ),
-              );
-            },
+            onPressed: () => context.pushNamed(
+              'settings',
+            ),
           ),
           IconButton(
             icon: Icon(
@@ -52,7 +44,8 @@ class HomePage extends StatelessWidget {
                   ? Icons.brightness_6_rounded
                   : Icons.brightness_2_sharp,
             ),
-            onPressed: () => BlocProvider.of<ThemeBloc>(context).add(ToggleTheme()),
+            onPressed: () =>
+                BlocProvider.of<ThemeBloc>(context).add(ToggleTheme()),
           ),
 
           /// switch between languages app_localizations dropdown
@@ -63,9 +56,10 @@ class HomePage extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16.0),
             ),
-            onSelected: (locale) => BlocProvider.of<LocalizationBloc>(context).add(
-                ChangeLanguage(locale: locale),
-              ),
+            onSelected: (locale) =>
+                BlocProvider.of<LocalizationBloc>(context).add(
+              ChangeLanguage(locale: locale),
+            ),
             itemBuilder: (context) {
               return AppLocalizations.supportedLocales.map(
                 (locale) {
@@ -84,36 +78,48 @@ class HomePage extends StatelessWidget {
       body: BlocBuilder<GitaBloc, GitaState>(
         builder: (context, state) {
           if (state.isLoading) {
-            return const Center(
+            return Center(
               child: AnimatedText(
                 text:
                     'हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे\nहरे राम हरे राम\nराम राम हरे हरे॥',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.orange,
-                ),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
               ),
             );
           }
           final chapters = state.chapters;
+          final completed = state.completed;
           return ListView.builder(
             itemCount: chapters.length,
             itemBuilder: (context, index) {
               final chapter = chapters[index];
-              final chapterNumber = chapter.chapterNumber ?? 0;
+              final number = chapter.chapterNumber ?? 0;
+              final done = completed.keys.contains(number);
               return ExpansionTile(
                 leading: Text(
-                  chapterNumber.toString(),
+                  number.toString(),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                title: Text(
-                  chapter.title(locale),
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                title: RichText(
+                  text: TextSpan(
+                    text: chapter.title(locale),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                    children: [
+                      TextSpan(
+                        text: done ? '  ✓' : '',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                       ),
+                    ],
+                  ),
                 ),
                 subtitle: Text(
                   chapter.meaning?.meaning(locale) ?? '',
@@ -129,7 +135,7 @@ class HomePage extends StatelessWidget {
                 children: [
                   ListTile(
                     title: Text(
-                      '${AppLocalizations.of(context)?.chapter(chapterNumber)}: ${chapter.title(locale)}',
+                      '${AppLocalizations.of(context)?.chapter(number)}: ${chapter.title(locale)}',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
@@ -157,19 +163,12 @@ class HomePage extends StatelessWidget {
                     icon: const Icon(
                       Icons.book,
                     ),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          fullscreenDialog: true,
-                          builder: (context) {
-                            return ChapterPage(
-                              chapter: chapter.chapterNumber ?? 0,
-                            );
-                          },
-                        ),
-                      );
-                    },
+                    onPressed: () => context.pushNamed(
+                      'chapter',
+                      pathParameters: {
+                        'chapter': number.toString(),
+                      },
+                    ),
                   ),
                 ],
               );

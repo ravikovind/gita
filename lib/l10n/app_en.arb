@@ -19,5 +19,6 @@
   "meaning": "Meaning",
   "summary": "Summary",
   "commentary": "Commentary",
-  "translation": "Translation"
+  "translation": "Translation",
+  "notFound": "Dear Friend,\nThe page you are looking for does not exist."
 }

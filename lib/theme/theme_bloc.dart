@@ -5,7 +5,7 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 part 'theme_event.dart';
 
 class ThemeBloc extends HydratedBloc<ThemeEvent, ThemeMode> {
-  ThemeBloc() : super(ThemeMode.dark) {
+  ThemeBloc() : super(ThemeMode.system) {
     on<ToggleTheme>((event, emit) {
       emit(state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
     });

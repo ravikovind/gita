@@ -19,7 +19,7 @@ extension ChapterExtension on Chapter {
       case 'hi':
         return name ?? '';
       default:
-        return '$transliteration[$translation]';
+        return '${transliteration ?? ''}\n(${translation ?? ''})\n${name ?? ''}';
     }
   }
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class Settings extends StatelessWidget {
-  const Settings({super.key});
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +35,7 @@ class Settings extends StatelessWidget {
                           children: [
                             ListTile(
                                 trailing: TextButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
+                              onPressed: () => context.pop(),
                               child: const Text(
                                 "Close",
                                 style: TextStyle(fontSize: 20.0),
@@ -45,29 +44,42 @@ class Settings extends StatelessWidget {
                             const SizedBox(
                               height: 32.0,
                             ),
-                            const Text(
+                            Text(
                               "卐       ॐ       卐",
                               textAlign: TextAlign.center,
-                              style:
-                                  TextStyle(fontSize: 32.0, color: Colors.red),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
                             ),
                             SizedBox(
                               height: MediaQuery.of(context).size.width * 0.10,
                             ),
-                            const Text(
+                            Text(
                               "bhagavadgītā\n[श्रीमद् भगवद् गीता]",
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 24.0,
-                                color: Colors.orange,
-                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
                             ),
-                            const Text(
+                            Text(
                               "Gita - The Song of The Lord",
-                              style: TextStyle(
-                                fontSize: 16.0,
-                                color: Colors.orange,
-                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
                             ),
                             const SizedBox(
                               height: 16.0,
@@ -79,12 +91,16 @@ class Settings extends StatelessWidget {
                             const SizedBox(
                               height: 16.0,
                             ),
-                            const Text(
+                            Text(
                               "Developed by",
-                              style: TextStyle(
-                                fontSize: 32.0,
-                                color: Colors.orange,
-                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                  ),
                             ),
                             ExpansionTile(
                               title: const Text("Ravi Kovind"),
@@ -98,8 +114,7 @@ class Settings extends StatelessWidget {
                                     fontSize: 16.0,
                                   ),
                                 ),
-                                MaterialButton(
-                                  padding: const EdgeInsets.all(4.0),
+                                OutlinedButton.icon(
                                   onPressed: () async {
                                     final uri = Uri(
                                       path: 'ravikovind.github.io',
@@ -107,17 +122,21 @@ class Settings extends StatelessWidget {
                                     );
                                     await launchUrl(uri);
                                   },
-                                  color: Colors.orange,
-                                  elevation: 8.0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4.0),
-                                  ),
-                                  child: const Text(
-                                    "contact",
-                                    style: TextStyle(
-                                      fontSize: 16.0,
-                                      color: Colors.white,
-                                    ),
+                                  icon: Icon(Icons.contact_page_rounded,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
+                                  label: Text(
+                                    "Contact",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        ),
                                   ),
                                 ),
                                 const SizedBox(
@@ -137,16 +156,20 @@ class Settings extends StatelessWidget {
                                     fontSize: 16.0,
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   "Special Thanks for Bhagavad Gita API",
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 20.0,
-                                    color: Colors.orange,
-                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                      ),
                                 ),
-                                MaterialButton(
-                                  padding: const EdgeInsets.all(4.0),
+                                OutlinedButton.icon(
                                   onPressed: () async {
                                     final uri = Uri(
                                       path: 'github.com/ptprashanttripathi',
@@ -154,16 +177,21 @@ class Settings extends StatelessWidget {
                                     );
                                     await launchUrl(uri);
                                   },
-                                  color: Colors.orange,
-                                  elevation: 8.0,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(4.0)),
-                                  child: const Text(
-                                    "contact",
-                                    style: TextStyle(
-                                      fontSize: 16.0,
-                                      color: Colors.white,
-                                    ),
+                                  icon: Icon(Icons.contact_page_rounded,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
+                                  label: Text(
+                                    "Contact",
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
+                                        ),
                                   ),
                                 ),
                                 const SizedBox(
@@ -188,18 +216,7 @@ class Settings extends StatelessWidget {
                 );
               },
             ),
-            if (kIsWeb)
-              ListTile(
-                title: const Text("Try our Android App"),
-                trailing: const Icon(Icons.android),
-                onTap: () async {
-                  final uri = Uri.parse(
-                    'https://play.google.com/store/apps/details?id=com.gita',
-                  );
-                  await launchUrl(uri);
-                },
-              )
-            else
+            if (!kIsWeb)
               ListTile(
                 title: const Text("Try our Web App"),
                 trailing: const Icon(Icons.web),

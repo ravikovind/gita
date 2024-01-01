@@ -2,10 +2,11 @@
   "app": "श्रीमद् भगवद् गीता",
   "chapter": "अध्याय {chapterNumber}",
   "shloka": "श्लोक {shlokaNumber}",
-  "read" : "पढ़ें",
-  "allShlokas" : "श्लोक सूची",
-  "meaning" : "अर्थ",
-  "summary" : "सार",
-  "commentary" : "टिप्पणी",
-  "translation" : "अनुवाद"
+  "read": "पढ़ें",
+  "allShlokas": "श्लोक सूची",
+  "meaning": "अर्थ",
+  "summary": "सार",
+  "commentary": "टिप्पणी",
+  "translation": "अनुवाद",
+  "notFound": "प्रिय मित्र,\nआप जिस पृष्ठ की तलाश कर रहे हैं वह मौजूद नहीं है।"
 }
