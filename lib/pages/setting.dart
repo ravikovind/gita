@@ -1,6 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gita/core/utils/extenstions.dart';
+import 'package:gita/localization/localization_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gita/theme/theme_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -15,6 +22,27 @@ class SettingsPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (!kIsWeb)
+              ListTile(
+                title: const Text("Web Version"),
+                subtitle: Text(
+                  "shrimadbhagavadgita.web.app",
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2.4,
+                        wordSpacing: 2.4,
+                      ),
+                ),
+                trailing: const Icon(Icons.launch_rounded),
+                onTap: () async {
+                  final uri = Uri(
+                    path: 'shrimadbhagavadgita.web.app',
+                    scheme: 'https',
+                  );
+                  await launchUrl(uri);
+                },
+              ),
             ListTile(
               title: const Text("About"),
               trailing: const Icon(Icons.add_to_home_screen_rounded),
@@ -108,7 +136,7 @@ class SettingsPage extends StatelessWidget {
                                   const Text("Lead Developer in E-Com Startup"),
                               children: [
                                 const Text(
-                                  "NIT Allahabad Graduate(2021). \nDeveloper • Designer • Learner\nWorking in E-Com Startup\nExperience Level: 2+ years\nInterested in: Technology, startups, businesses, Mobile Application Development.",
+                                  "NIT Allahabad Graduate(2021). \nDeveloper • Designer • Learner\nWorking in E-Com Startup\nExperience Level: 3+ years\nInterested in: Technology, startups, businesses, Mobile Application Development.",
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 16.0,
@@ -157,7 +185,7 @@ class SettingsPage extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  "Special Thanks for Bhagavad Gita API",
+                                  "Special Thanks For Sharing Bhagavad Gita API DATA",
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context)
                                       .textTheme
@@ -200,10 +228,33 @@ class SettingsPage extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(
-                              height: 8.0,
+                              height: 24.0,
                             ),
-                            const Text(
-                              "Developed with ❤️ in India  🇮🇳",
+                            Text(
+                              "Crafted with ❤️ in India 🇮🇳",
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                            ),
+                            Text(
+                              '${AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता'} v3.0.0',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
                             ),
                             const SizedBox(
                               height: 16.0,
@@ -216,26 +267,70 @@ class SettingsPage extends StatelessWidget {
                 );
               },
             ),
-            if (!kIsWeb)
-              ListTile(
-                title: const Text("Try our Web App"),
-                trailing: const Icon(Icons.web),
-                onTap: () async {
-                  final uri = Uri(
-                    path: 'shrimadbhagavadgita.web.app',
-                    scheme: 'https',
-                  );
-                  await launchUrl(uri);
-                },
+
+            ExpansionTile(
+              title: const Text(
+                'Theme',
               ),
+              childrenPadding: EdgeInsets.zero,
+              children: ThemeMode.values
+                  .map(
+                    (mode) => RadioListTile<ThemeMode>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        mode.name.capitalize,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      value: mode,
+                      groupValue: context.read<ThemeBloc>().state,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        context
+                            .read<ThemeBloc>()
+                            .add(SetTheme(themeMode: value));
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+
+            /// language
+            ExpansionTile(
+              title: const Text(
+                'Language',
+              ),
+              childrenPadding: EdgeInsets.zero,
+              children: AppLocalizations.supportedLocales
+                  .map(
+                    (locale) => RadioListTile<Locale>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        locale.languageCodeInEnglish,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      value: locale,
+                      groupValue: Localizations.localeOf(context),
+                      onChanged: (value) {
+                        if (value == null) return;
+                        BlocProvider.of<LocalizationBloc>(context).add(
+                          ChangeLanguage(locale: value),
+                        );
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+
             ListTile(
               title: const Text("Rate this app"),
               trailing: const Icon(Icons.rate_review_rounded),
               onTap: () async {
-                final uri = Uri(
-                  path:
-                      'https://play.google.com/store/apps/details?id=com.gita',
-                  scheme: 'https',
+                final uri = Uri.parse(
+                  'https://play.google.com/store/apps/details?id=com.gita',
                 );
                 await launchUrl(uri);
               },
@@ -244,13 +339,8 @@ class SettingsPage extends StatelessWidget {
               title: const Text("Report Problem"),
               trailing: const Icon(Icons.bug_report),
               onTap: () async {
-                final uri = Uri(
-                  scheme: 'mailto',
-                  path: 'joiamore.help@gmail.com',
-                  queryParameters: {
-                    'subject': 'Bhagavad Gita App Problem',
-                    'body': 'Please describe your problem here',
-                  },
+                final uri = Uri.parse(
+                  'mailto:joiamore.help@gmail.com?subject=Problem%20Report:%20Bhagavad%20Gita%20Application&body=Please%20describe%20your%20problem%20here',
                 );
                 await launchUrl(uri);
               },
@@ -276,19 +366,12 @@ class SettingsPage extends StatelessWidget {
               title: const Text("Contact us"),
               trailing: const Icon(Icons.contacts_rounded),
               onTap: () async {
-                final uri = Uri(
-                  scheme: 'mailto',
-                  path: 'joiamore.help@gmail.com',
-                  queryParameters: {
-                    'subject': 'Bhagavad Gita App',
-                    'body': 'Hey Ravi, I have a question about the app',
-                  },
+                final uri = Uri.parse(
+                  'mailto:joiamore.help@gmail.com?subject?Bhagavad%20Gita%20App&body=Hey%20Ravi,%20I%20have%20a%20question%20about%20the%20app',
                 );
                 await launchUrl(uri);
               },
             ),
-
-            /// License
             ListTile(
               title: const Text("License"),
               trailing: const Icon(Icons.verified_user_rounded),
@@ -309,6 +392,25 @@ class SettingsPage extends StatelessWidget {
               },
             ),
 
+            /// share app
+            ListTile(
+              title: const Text("Share this app"),
+              trailing: const Icon(Icons.share_rounded),
+              onTap: () async {
+                if (kIsWeb) {
+                  final uri = Uri(
+                    path: 'shrimadbhagavadgita.web.app',
+                    scheme: 'https',
+                  );
+                  await launchUrl(uri);
+                  return;
+                }
+                await Share.share(
+                  "Hey, It's a great app to read Bhagavad Gita. Download it from https://play.google.com/store/apps/details?id=com.gita\nAlso available on Web: https://shrimadbhagavadgita.web.app",
+                );
+              },
+            ),
+
             ListTile(
               title: const Text("Contribute"),
               subtitle: const Text(
@@ -317,32 +419,73 @@ class SettingsPage extends StatelessWidget {
               trailing: const Icon(Icons.favorite),
               onTap: () async {
                 final uri = Uri.parse(
-                  'mailto:joiamore.help@gmail.com?subject=Contribute&body=Contribute%20to%20Gita%20Application',
+                  'mailto:joiamore.help@gmail.com?subject=Contribute%20to%20Bhagavad%20Gita%20App&body=Hey%20Ravi,%20I%20want%20to%20contribute%20to%20this%20project',
                 );
                 await launchUrl(uri);
               },
             ),
-
             const SizedBox(
               height: 24.0,
             ),
-
-            /// available on for android, web
-            /// and soon for ios and windows under development
-            const Text(
-              "Available on Android, Web & Windows\nVery soon iOS/MacOS",
+            Text(
+              "Crafted with ❤️ in India 🇮🇳",
               textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.surfaceVariant,
+                  ),
             ),
-
-            const SizedBox(
-              height: 24.0,
-            ),
-            const Text(
-              "Developed with ❤️ in India  🇮🇳",
+            Text(
+              '${AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता'} v3.0.0',
               textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.surfaceVariant,
+                  ),
+            ),
+            RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                text: '© 2024 ',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      fontWeight: FontWeight.bold,
+                    ),
+                children: [
+                  TextSpan(
+                    text: 'Ravi Kovind',
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () {
+                        final uri = Uri.parse(
+                          'https://ravikovind.github.io/',
+                        );
+
+                        try {
+                          launchUrl(uri);
+                        } catch (e) {
+                          throw 'There was an error trying to launch the URL: $uri';
+                        }
+                      },
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                          fontWeight: FontWeight.bold,
+                        ),
+                    children: [
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          Icons.launch_rounded,
+                          size: 16,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
             const SizedBox(
-              height: 16.0,
+              height: 64,
             ),
           ],
         ),

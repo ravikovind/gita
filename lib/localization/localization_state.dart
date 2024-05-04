@@ -2,7 +2,7 @@ part of 'localization_bloc.dart';
 
 class LocalizationState extends Equatable {
   const LocalizationState({
-    this.locale = const Locale('en', 'GB'),
+    this.locale = const Locale('hi', 'IN'),
   });
   final Locale locale;
 

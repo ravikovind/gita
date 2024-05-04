@@ -32,11 +32,9 @@ Future<void> main() async {
   HydratedBloc.storage = await HydratedStorage.build(
     storageDirectory: kIsWeb
         ? HydratedStorage.webStorageDirectory
-        : await getTemporaryDirectory(),
+        : await getApplicationDocumentsDirectory(),
   );
-  runApp(
-    const MyApp(),
-  );
+  return runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -63,33 +61,29 @@ class MyApp extends StatelessWidget {
           ),
         ],
         child: BlocBuilder<ThemeBloc, ThemeMode>(
-          builder: (context, mode) {
-            return BlocBuilder<LocalizationBloc, LocalizationState>(
-              builder: (context, state) {
-                return MaterialApp.router(
-                  debugShowCheckedModeBanner: false,
-                  locale: state.locale,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  onGenerateTitle: (context) =>
-                      AppLocalizations.of(context)?.app ?? "Bhagavad Gita",
-                  theme: ThemeData(
-                    useMaterial3: true,
-                    fontFamily: 'Mukta',
-                    colorScheme: lightColorScheme,
-                  ),
-                  darkTheme: ThemeData(
-                    useMaterial3: true,
-                    fontFamily: 'Mukta',
-                    colorScheme: darkColorScheme,
-                  ),
-                  themeMode: mode,
-                  routerConfig: AppRouter().router,
-                );
-              },
-            );
-          },
+          builder: (context, mode) =>
+              BlocBuilder<LocalizationBloc, LocalizationState>(
+            builder: (context, state) => MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              locale: state.locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              onGenerateTitle: (context) =>
+                  AppLocalizations.of(context)?.app ?? "Bhagavad Gita",
+              theme: ThemeData(
+                useMaterial3: true,
+                fontFamily: 'Mukta',
+                colorScheme: lightColorScheme,
+              ),
+              darkTheme: ThemeData(
+                useMaterial3: true,
+                fontFamily: 'Mukta',
+                colorScheme: darkColorScheme,
+              ),
+              themeMode: mode,
+              routerConfig: AppRouter().router,
+            ),
+          ),
         ),
       );
 }

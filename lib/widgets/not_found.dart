@@ -11,37 +11,44 @@ class NotFound extends StatelessWidget {
     final mobile = compact(context);
     return Scaffold(
       appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [
-          if (mobile)
-            const Image(
-              image: AssetImage("gita/krisna.png"),
-              fit: BoxFit.contain,
+      body: Center(
+        child: ListView(
+          padding: const EdgeInsets.all(16.0),
+          children: [
+            if (mobile)
+              Image(
+                image: const AssetImage("gita/krishna.png"),
+                fit: BoxFit.contain,
+                height: MediaQuery.of(context).size.height * 0.25,
+              ),
+            const SizedBox(
+              height: 16.0,
             ),
-          const SizedBox(
-            height: 16.0,
-          ),
-          ListTile(
-            title: Text(
-              AppLocalizations.of(context)?.notFound ??
-                  'Not Found/खोज नहीं मिली',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+            ListTile(
+              title: Text(
+                AppLocalizations.of(context)?.notFound ??
+                    'Not Found/खोज नहीं मिली',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
             ),
-          ),
-          const SizedBox(
-            height: 16.0,
-          ),
-          OutlinedButton.icon(
-            onPressed: () => context.pop(),
-            icon: const Icon(
-              Icons.arrow_back,
+            const SizedBox(
+              height: 16.0,
             ),
-            label: const Text('Go Back/वापस जाएं'),
-          ),
-        ],
+            OutlinedButton.icon(
+              onPressed: () => context.pushReplacementNamed('/'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(200, 48.0),
+              ),
+              icon: const Icon(
+                Icons.arrow_back,
+              ),
+              label: const Text('Go Back/वापस जाएं'),
+            ),
+          ],
+        ),
       ),
     );
   }

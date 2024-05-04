@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gita/data/models/chapter.dart';
 import 'package:gita/data/models/shloka.dart';
+import 'package:string_contains/string_contains.dart';
 
 extension MeaningExtension on Meaning {
   String meaning(Locale locale) {
     switch (locale.languageCode) {
       case 'hi':
-        return hi ?? '';
+        return hi.notNullValue;
       default:
         return "$en";
     }
@@ -17,9 +18,9 @@ extension ChapterExtension on Chapter {
   String title(Locale locale) {
     switch (locale.languageCode) {
       case 'hi':
-        return name ?? '';
+        return name.notNullValue;
       default:
-        return '${transliteration ?? ''}\n(${translation ?? ''})\n${name ?? ''}';
+        return '${transliteration.notNullValue}\n[${translation.notNullValue}]';
     }
   }
 }
@@ -28,9 +29,9 @@ extension ShlokaExtension on Shloka {
   String metaOf(Locale locale) {
     switch (locale.languageCode) {
       case 'hi':
-        return metahi ?? '';
+        return metahi.notNullValue;
       default:
-        return meta ?? '';
+        return meta.notNullValue;
     }
   }
 }
@@ -46,5 +47,13 @@ extension LocaleExtension on Locale {
       default:
         return 'Unknown';
     }
+  }
+}
+
+/// extension for [String]
+extension StringExtension on String {
+  String get capitalize {
+    if (isEmpty) return this;
+    return "${this[0].toUpperCase()}${substring(1)}";
   }
 }

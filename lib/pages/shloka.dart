@@ -10,7 +10,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class ShlokaPage extends StatelessWidget {
-  const ShlokaPage({super.key, required this.verse, required this.chapter});
+  const ShlokaPage({
+    super.key,
+    required this.verse,
+    required this.chapter,
+  });
   final int chapter;
   final int verse;
 
@@ -58,20 +62,20 @@ class ShlokaPage extends StatelessWidget {
                       ...chapter.shlokas.where((element) =>
                           completedVerses.contains(element.verseNumber))
                     ])));
-              } else {
-                context.read<GitaBloc>().add(
-                      UnRead(
-                        chapter.copyWith(
-                            shlokas: [
-                          ...chapter.shlokas.where(
-                            (element) =>
-                                completedVerses.contains(element.verseNumber),
-                          )
-                        ]..removeWhere(
-                                (element) => element.verseNumber == verse)),
-                      ),
-                    );
+                return;
               }
+              context.read<GitaBloc>().add(
+                    UnRead(
+                      chapter.copyWith(
+                          shlokas: [
+                        ...chapter.shlokas.where(
+                          (element) =>
+                              completedVerses.contains(element.verseNumber),
+                        )
+                      ]..removeWhere(
+                              (element) => element.verseNumber == verse)),
+                    ),
+                  );
             },
           ),
 

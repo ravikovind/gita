@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:gita/data/models/shloka.dart';
+import 'package:string_contains/string_contains.dart';
 
 class Chapter extends Equatable {
   const Chapter({
@@ -111,8 +112,8 @@ class Meaning extends Equatable {
   final String? hi;
 
   factory Meaning.fromJson(Map<String, dynamic> json) => Meaning(
-        en: json["en"]?.toString() ?? '',
-        hi: json["hi"]?.toString() ?? '',
+        en: json["en"]?.toString()..notNullValue,
+        hi: json["hi"]?.toString().notNullValue,
       );
 
   Map<String, dynamic> toJson() => {

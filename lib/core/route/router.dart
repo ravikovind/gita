@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:gita/pages/chapter.dart';
 import 'package:gita/pages/home.dart';
 import 'package:gita/pages/setting.dart';
@@ -16,16 +15,24 @@ class AppRouter {
           builder: (context, state) => const HomePage(),
           routes: [
             GoRoute(
-              path: 'chapter/:chapter',
-              name: 'chapter',
+              path: 'chapter/:chapter', // push('/chapter/1')
+              name:
+                  'chapter', // chapter // pushNamed('chapter', parameters: {'chapter': 1})
               builder: (context, state) {
                 final chapter =
                     int.tryParse('${state.pathParameters['chapter']}') ?? 0;
                 return ChapterPage(chapter: chapter);
               },
+              redirect: (context, state) {
+                final chapter =
+                    int.tryParse('${state.pathParameters['chapter']}');
+                if (chapter == null) return '/';
+                return null;
+              },
             ),
             GoRoute(
-              path: 'chapter/:chapter/verse/:verse',
+              path:
+                  'chapter/:chapter/verse/:verse', // push('/chapter/1/verse/1')
               name: 'shloka',
               builder: (context, state) {
                 final chapter =
@@ -36,6 +43,13 @@ class AppRouter {
                   verse: verse,
                   chapter: chapter,
                 );
+              },
+              redirect: (context, state) {
+                final chapter =
+                    int.tryParse('${state.pathParameters['chapter']}');
+                final verse = int.tryParse('${state.pathParameters['verse']}');
+                if (chapter == null || verse == null) return '/';
+                return null;
               },
             ),
             GoRoute(
@@ -51,12 +65,4 @@ class AppRouter {
 
   late final GoRouter _router;
   GoRouter get router => _router;
-}
-
-extension OfGoRouterState on GoRouterState {
-  Widget get noMatch => const Scaffold(
-        body: Center(
-          child: Text('I think you are lost!'),
-        ),
-      );
 }
