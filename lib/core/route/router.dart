@@ -15,9 +15,8 @@ class AppRouter {
           builder: (context, state) => const HomePage(),
           routes: [
             GoRoute(
-              path: 'chapter/:chapter', // push('/chapter/1')
-              name:
-                  'chapter', // chapter // pushNamed('chapter', parameters: {'chapter': 1})
+              path: 'chapter/:chapter',
+              name: 'chapter',
               builder: (context, state) {
                 final chapter =
                     int.tryParse('${state.pathParameters['chapter']}') ?? 0;
@@ -31,8 +30,7 @@ class AppRouter {
               },
             ),
             GoRoute(
-              path:
-                  'chapter/:chapter/verse/:verse', // push('/chapter/1/verse/1')
+              path: 'chapter/:chapter/verse/:verse',
               name: 'shloka',
               builder: (context, state) {
                 final chapter =

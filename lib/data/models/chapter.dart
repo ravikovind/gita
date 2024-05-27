@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:gita/data/models/shloka.dart';
 import 'package:string_contains/string_contains.dart';
 
+/// [Chapter] class is used to represent a chapter in the Bhagavad Gita.
 class Chapter extends Equatable {
   const Chapter({
     this.chapterNumber,
@@ -76,8 +77,7 @@ class Chapter extends Equatable {
     String? translation,
     String? transliteration,
     List<Shloka>? shlokas,
-  }) {
-    return Chapter(
+  }) => Chapter(
       chapterNumber: chapterNumber ?? this.chapterNumber,
       versesCount: versesCount ?? this.versesCount,
       name: name ?? this.name,
@@ -87,7 +87,6 @@ class Chapter extends Equatable {
       transliteration: transliteration ?? this.transliteration,
       shlokas: shlokas ?? this.shlokas,
     );
-  }
 
   @override
   List<Object?> get props => [

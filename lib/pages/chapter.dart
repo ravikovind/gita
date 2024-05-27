@@ -133,7 +133,7 @@ class ChapterPage extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                         color: done
                             ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onBackground,
+                            : Theme.of(context).colorScheme.onSurface,
                       ),
                 ),
                 title: RichText(

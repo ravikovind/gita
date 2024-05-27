@@ -210,6 +210,7 @@ Developed with ❤️ in India 🇮🇳
 
 import 'package:equatable/equatable.dart';
 
+/// [Shloka] is a class which contains all the details of a single shlok.
 class Shloka extends Equatable {
   const Shloka({
     this.verseNumber,

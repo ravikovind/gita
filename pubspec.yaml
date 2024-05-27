@@ -3,7 +3,7 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 3.0.0+5 # version: 3.0.0+4, date: 2024/05/04 22:15:00
+version: 3.0.0+6 # version: 3.0.0+6, date: 2024/05/27 14:50:00
 
 environment:
   sdk: ">=3.0.6 <4.0.0"

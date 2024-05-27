@@ -153,7 +153,7 @@ class HomePage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
                     ),
               ),
               RichText(
@@ -161,7 +161,7 @@ class HomePage extends StatelessWidget {
                 text: TextSpan(
                   text: '© 2024 ',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.surfaceVariant,
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
                         fontWeight: FontWeight.bold,
                       ),
                   children: [
