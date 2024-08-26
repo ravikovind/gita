@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+// import 'package:flutter_microsoft_clarity/flutter_microsoft_clarity.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:gita/core/route/router.dart';
 import 'package:gita/data/repositories/repository.dart';
@@ -16,24 +17,32 @@ import 'package:flutter/foundation.dart'
 import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
 
-  /// [usePathUrlStrategy] is used to set the url path strategy of the application.
-  if (kIsWeb) usePathUrlStrategy();
-  if (kIsWeb) GoRouter.optionURLReflectsImperativeAPIs = true;
+    /// [usePathUrlStrategy] is used to set the url path strategy of the application.
+    if (kIsWeb) usePathUrlStrategy();
+    if (kIsWeb) GoRouter.optionURLReflectsImperativeAPIs = true;
 
-  /// [LicenseRegistry] is used to add the license of the application.
-  LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('fonts/OFL.txt');
-    yield LicenseEntryWithLineBreaks(['google_fonts'], license);
-  });
+    /// [LicenseRegistry] is used to add the license of the application.
+    LicenseRegistry.addLicense(() async* {
+      final license = await rootBundle.loadString('fonts/OFL.txt');
+      yield LicenseEntryWithLineBreaks(['google_fonts'], license);
+    });
 
-  /// init hydrated bloc
-  HydratedBloc.storage = await HydratedStorage.build(
-    storageDirectory: kIsWeb
-        ? HydratedStorage.webStorageDirectory
-        : await getApplicationDocumentsDirectory(),
-  );
+    /// init hydrated bloc
+    HydratedBloc.storage = await HydratedStorage.build(
+      storageDirectory: kIsWeb
+          ? HydratedStorage.webStorageDirectory
+          : await getApplicationDocumentsDirectory(),
+    );
+
+    // var clarity = FlutterMicrosoftClarity();
+    // await clarity.initialize('no5zc7hoew');
+  } on Exception catch (_) {
+    // ignore: avoid_print
+    print('Error initializing clarity');
+  }
   return runApp(const MyApp());
 }
 
@@ -43,14 +52,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
         providers: [
-          /// gita bloc
+          /// gita
           BlocProvider<GitaBloc>(
             create: (context) => GitaBloc(
               repository: RepositoryImpl(service: Service()),
             )..add(Chapters()),
           ),
 
-          /// theme bloc
+          /// theme
           BlocProvider<ThemeBloc>(
             create: (context) => ThemeBloc(),
           ),
@@ -74,11 +83,25 @@ class MyApp extends StatelessWidget {
                 useMaterial3: true,
                 fontFamily: 'Mukta',
                 colorScheme: lightColorScheme,
+                pageTransitionsTheme: PageTransitionsTheme(
+                  builders:
+                      Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
+                    TargetPlatform.values,
+                    value: (_) => const FadeUpwardsPageTransitionsBuilder(),
+                  ),
+                ),
               ),
               darkTheme: ThemeData(
                 useMaterial3: true,
                 fontFamily: 'Mukta',
                 colorScheme: darkColorScheme,
+                pageTransitionsTheme: PageTransitionsTheme(
+                  builders:
+                      Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
+                    TargetPlatform.values,
+                    value: (_) => const FadeUpwardsPageTransitionsBuilder(),
+                  ),
+                ),
               ),
               themeMode: mode,
               routerConfig: AppRouter().router,
@@ -151,3 +174,6 @@ const darkColorScheme = ColorScheme(
   outlineVariant: Color(0xFF49454F),
   scrim: Color(0xFF000000),
 );
+
+// project: gita
+// clarity - no5zc7hoew

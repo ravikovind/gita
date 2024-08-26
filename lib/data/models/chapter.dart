@@ -77,16 +77,17 @@ class Chapter extends Equatable {
     String? translation,
     String? transliteration,
     List<Shloka>? shlokas,
-  }) => Chapter(
-      chapterNumber: chapterNumber ?? this.chapterNumber,
-      versesCount: versesCount ?? this.versesCount,
-      name: name ?? this.name,
-      meaning: meaning ?? this.meaning,
-      summary: summary ?? this.summary,
-      translation: translation ?? this.translation,
-      transliteration: transliteration ?? this.transliteration,
-      shlokas: shlokas ?? this.shlokas,
-    );
+  }) =>
+      Chapter(
+        chapterNumber: chapterNumber ?? this.chapterNumber,
+        versesCount: versesCount ?? this.versesCount,
+        name: name ?? this.name,
+        meaning: meaning ?? this.meaning,
+        summary: summary ?? this.summary,
+        translation: translation ?? this.translation,
+        transliteration: transliteration ?? this.transliteration,
+        shlokas: shlokas ?? this.shlokas,
+      );
 
   @override
   List<Object?> get props => [

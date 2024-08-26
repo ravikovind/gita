@@ -3,7 +3,7 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 3.0.0+6 # version: 3.0.0+6, date: 2024/05/27 14:50:00
+version: 3.0.0+7 # version: 3.0.0+7, date: 2024/06/13 12:45:00 + 5:30
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -19,16 +19,19 @@ dependencies:
   intl: any
 
   equatable: ^2.0.5
-  flutter_bloc: ^8.1.5
-  hydrated_bloc: ^9.1.5
-  path_provider: ^2.1.3
+  flutter_bloc: ^8.1.6
+  hydrated_bloc: ^9.1.5 # not ready for web assembly
+  path_provider: ^2.1.3 # not ready for web assembly
   string_contains: ^2.4.0
-  url_launcher: ^6.2.6
-  go_router: ^14.0.2
-  share_plus: ^9.0.0
+  url_launcher: ^6.3.0
+  go_router: ^14.2.0
+  share_plus: ^9.0.0 # not ready for web assembly
+
+  # flutter_microsoft_clarity:
+  #   path: ../me/flutter-projects/flutter_microsoft_clarity
 
 dev_dependencies:
-  flutter_lints: ^3.0.0
+  flutter_lints: ^4.0.0
   flutter_test:
     sdk: flutter
   

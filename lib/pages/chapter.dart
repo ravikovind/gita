@@ -73,13 +73,16 @@ class ChapterPage extends StatelessWidget {
               final url = 'https://shrimadbhagavadgita.web.app/chapter/$number';
               if (kIsWeb) {
                 await Clipboard.setData(ClipboardData(text: url)).then(
-                  (value) => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Copied to clipboard/क्लिपबोर्ड पर कॉपी किया गया',
+                  (value) {
+                    if (!context.mounted) return null;
+                    return ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Copied to clipboard/क्लिपबोर्ड पर कॉपी किया गया',
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 );
                 return;
               }

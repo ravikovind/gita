@@ -26,7 +26,82 @@ class SettingsPage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!kIsWeb)
+            if (kIsWeb)
+              ExpansionTile(
+                title: const Text(
+                  "Mobile Versions",
+                ),
+                subtitle: Text(
+                  "Download the app on your mobile device to get the best experience.",
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.outline,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 2.4,
+                        wordSpacing: 2.4,
+                      ),
+                ),
+                children: [
+                  ListTile(
+                    title: const Text(
+                      "Android, Tab, Android TV & Wear OS(Watch)",
+                    ),
+                    subtitle: Text(
+                      "play.google.com/store/apps/details?id=com.gita",
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.4,
+                            wordSpacing: 2.4,
+                          ),
+                    ),
+                    trailing: const Icon(Icons.launch_rounded),
+                    onTap: () async {
+                      final uri = Uri.parse(
+                        'https://play.app.goo.gl/?link=https://play.google.com/store/apps/details?id=com.gita',
+                      );
+                      await launchUrl(uri);
+                    },
+                  ),
+                  ListTile(
+                    title: const Text(
+                      "Windows",
+                    ),
+                    subtitle: Text(
+                      "Coming Soon",
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .error
+                                .withOpacity(0.8),
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.4,
+                            wordSpacing: 2.4,
+                          ),
+                    ),
+                    trailing: const Icon(Icons.launch_rounded),
+                  ),
+                  ListTile(
+                    title: const Text(
+                      "iOS, MacOS & iPadOS",
+                    ),
+                    subtitle: Text(
+                      "Coming Soon",
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .error
+                                .withOpacity(0.8),
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.4,
+                            wordSpacing: 2.4,
+                          ),
+                    ),
+                    trailing: const Icon(Icons.launch_rounded),
+                  ),
+                ],
+              )
+            else
               ListTile(
                 title: Text(
                   AppLocalizations.of(context)?.webVersion ?? "Web Version",
