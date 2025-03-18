@@ -98,6 +98,7 @@ class ChapterPage extends StatelessWidget {
         ],
       ),
       body: ListView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16.0),
         children: [
           SelectableText(
@@ -110,7 +111,7 @@ class ChapterPage extends StatelessWidget {
             AppLocalizations.of(context)?.allShlokas ?? "श्लोक [Verse]",
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).colorScheme.primaryContainer,
                 ),
           ),
           ListView.builder(
@@ -135,7 +136,7 @@ class ChapterPage extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: done
-                            ? Theme.of(context).colorScheme.primary
+                            ? Theme.of(context).colorScheme.primaryContainer
                             : Theme.of(context).colorScheme.onSurface,
                       ),
                 ),
@@ -151,7 +152,9 @@ class ChapterPage extends StatelessWidget {
                         text: done ? " ✓" : "",
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.normal,
-                              color: Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primaryContainer,
                             ),
                       ),
                     ],

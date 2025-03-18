@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gita/core/utils/contants.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/localization/localization_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -46,7 +47,7 @@ class SettingsPage extends StatelessWidget {
                       "Android, Tab, Android TV & Wear OS(Watch)",
                     ),
                     subtitle: Text(
-                      "play.google.com/store/apps/details?id=com.gita",
+                      "Download & Install from Google Play Store",
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
@@ -58,7 +59,7 @@ class SettingsPage extends StatelessWidget {
                     trailing: const Icon(Icons.launch_rounded),
                     onTap: () async {
                       final uri = Uri.parse(
-                        'https://play.app.goo.gl/?link=https://play.google.com/store/apps/details?id=com.gita',
+                        'https://play.app.goo.gl/?link=https://$kAndroidURL',
                       );
                       await launchUrl(uri);
                     },
@@ -129,272 +130,274 @@ class SettingsPage extends StatelessWidget {
                 AppLocalizations.of(context)?.about ?? "About",
               ),
               trailing: const Icon(Icons.add_to_home_screen_rounded),
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  elevation: 40.0,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.only(topRight: Radius.circular(32.0)),
-                  ),
-                  builder: (context) {
-                    return Container(
-                      padding: const EdgeInsets.all(16.0),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            ListTile(
-                                trailing: TextButton(
-                              onPressed: () => context.pop(),
-                              child: const Text(
-                                "Close",
-                                style: TextStyle(fontSize: 20.0),
-                              ),
-                            )),
-                            const SizedBox(
-                              height: 32.0,
+              onTap: () => showModalBottomSheet(
+                context: context,
+                elevation: 40.0,
+                shape: const RoundedRectangleBorder(
+                  borderRadius:
+                      BorderRadius.only(topRight: Radius.circular(32.0)),
+                ),
+                builder: (context) {
+                  return Container(
+                    padding: const EdgeInsets.all(16.0),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ListTile(
+                              trailing: TextButton(
+                            onPressed: () => context.pop(),
+                            child: const Text(
+                              "Close",
+                              style: TextStyle(fontSize: 20.0),
                             ),
-                            Text(
-                              "卐       ॐ       卐",
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                  ),
-                            ),
-                            SizedBox(
-                              height: MediaQuery.of(context).size.width * 0.10,
-                            ),
-                            Text(
-                              "bhagavadgītā\n[श्रीमद् भगवद् गीता]",
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                  ),
-                            ),
-                            Text(
-                              "Gita - The Song of The Lord",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                  ),
-                            ),
-                            const SizedBox(
-                              height: 16.0,
-                            ),
-                            const Text(
-                              'The Bhagavad Gita (Sanskrit: भगवद्गीता।, lit. "The Song of God"),\noften referred to as the Gita, is a 701-verse Hindu scripture that is part of the epic Mahabharata (chapters 23–40 of Bhishma Parva), dated to the second century BCE. It is considered to be one of the main holy scriptures for Hinduism.',
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(
-                              height: 16.0,
-                            ),
-                            Text(
-                              "Developed by",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                  ),
-                            ),
-                            ExpansionTile(
-                              title: const Text("Pt. Prashant Tripathi"),
-                              subtitle: const Text(
-                                  "Programmer • Developer • Learner"),
-                              children: [
-                                const Text(
-                                  "प्रशांत त्रिपाठी\nProgrammer • Developer • Desginer • Learner\nWorking at : TCS\nExperience Level: 6+ years\nInterested in: Technology, Sarcasm, Knowledge.",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16.0,
-                                  ),
+                          )),
+                          const SizedBox(
+                            height: 32.0,
+                          ),
+                          Text(
+                            "卐       ॐ       卐",
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
                                 ),
-                                Text(
-                                  "Special Thanks For Sharing Bhagavad Gita API DATA",
-                                  textAlign: TextAlign.center,
+                          ),
+                          SizedBox(
+                            height: MediaQuery.of(context).size.width * 0.10,
+                          ),
+                          Text(
+                            "bhagavadgītā\n[श्रीमद् भगवद् गीता]",
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                ),
+                          ),
+                          Text(
+                            "Gita - The Song of The Lord",
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                ),
+                          ),
+                          const SizedBox(
+                            height: 16.0,
+                          ),
+                          const Text(
+                            'The Bhagavad Gita (Sanskrit: भगवद्गीता।, lit. "The Song of God"),\noften referred to as the Gita, is a 701-verse Hindu scripture that is part of the epic Mahabharata (chapters 23–40 of Bhishma Parva), dated to the second century BCE. It is considered to be one of the main holy scriptures for Hinduism.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(
+                            height: 16.0,
+                          ),
+                          Text(
+                            "Developed by",
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                ),
+                          ),
+                          ExpansionTile(
+                            title: const Text("Pt. Prashant Tripathi"),
+                            subtitle:
+                                const Text("Programmer • Developer • Learner"),
+                            children: [
+                              const Text(
+                                "प्रशांत त्रिपाठी\nProgrammer • Developer • Desginer • Learner\nWorking at : TCS\nExperience Level: 6+ years\nInterested in: Technology, Sarcasm, Knowledge.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16.0,
+                                ),
+                              ),
+                              Text(
+                                "Special Thanks For Sharing Bhagavad Gita API DATA",
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primaryContainer,
+                                    ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final uri = Uri(
+                                    path: 'github.com/ptprashanttripathi',
+                                    scheme: 'https',
+                                  );
+                                  await launchUrl(uri);
+                                },
+                                icon: Icon(Icons.contact_page_rounded,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer),
+                                label: Text(
+                                  "Contact",
                                   style: Theme.of(context)
                                       .textTheme
-                                      .titleLarge
+                                      .labelLarge
                                       ?.copyWith(
                                         fontWeight: FontWeight.bold,
                                         color: Theme.of(context)
                                             .colorScheme
-                                            .primary,
+                                            .primaryContainer,
                                       ),
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () async {
-                                    final uri = Uri(
-                                      path: 'github.com/ptprashanttripathi',
-                                      scheme: 'https',
-                                    );
-                                    await launchUrl(uri);
-                                  },
-                                  icon: Icon(Icons.contact_page_rounded,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary),
-                                  label: Text(
-                                    "Contact",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                  ),
+                              ),
+                              const SizedBox(
+                                height: 12.0,
+                              )
+                            ],
+                          ),
+                          ExpansionTile(
+                            title: const Text("Ravi Kovind"),
+                            subtitle:
+                                const Text("Lead Developer in E-Com Startup"),
+                            children: [
+                              const Text(
+                                "NIT Allahabad Graduate(2021). \nDeveloper • Designer • Learner\nWorking in E-Com Startup\nExperience Level: 3+ years\nInterested in: Technology, startups, businesses, Mobile Application Development.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16.0,
                                 ),
-                                const SizedBox(
-                                  height: 12.0,
-                                )
-                              ],
-                            ),
-                            ExpansionTile(
-                              title: const Text("Ravi Kovind"),
-                              subtitle:
-                                  const Text("Lead Developer in E-Com Startup"),
-                              children: [
-                                const Text(
-                                  "NIT Allahabad Graduate(2021). \nDeveloper • Designer • Learner\nWorking in E-Com Startup\nExperience Level: 3+ years\nInterested in: Technology, startups, businesses, Mobile Application Development.",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16.0,
-                                  ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final uri = Uri(
+                                    path: 'ravikovind.github.io',
+                                    scheme: 'https',
+                                  );
+                                  await launchUrl(uri);
+                                },
+                                icon: Icon(Icons.contact_page_rounded,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer),
+                                label: Text(
+                                  "Contact",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primaryContainer,
+                                      ),
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () async {
-                                    final uri = Uri(
-                                      path: 'ravikovind.github.io',
-                                      scheme: 'https',
-                                    );
-                                    await launchUrl(uri);
-                                  },
-                                  icon: Icon(Icons.contact_page_rounded,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary),
-                                  label: Text(
-                                    "Contact",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: 12.0,
-                                )
-                              ],
-                            ),
+                              ),
+                              const SizedBox(
+                                height: 12.0,
+                              )
+                            ],
+                          ),
 
-                            /// Deependra Bahadur R
-                            ExpansionTile(
-                              title: const Text("Deependra Bahadur R"),
-                              subtitle: const Text("Backend Lead at TingTing"),
-                              children: [
-                                const Text(
-                                  "Working at: TingTing\nExperience Level: 2+ years\nInterested in: Mobile Application Development, NodeJs, AI.",
-                                  textAlign: TextAlign.center,
+                          /// Deependra Bahadur R
+                          ExpansionTile(
+                            title: const Text("Deependra Bahadur R"),
+                            subtitle: const Text("Backend Lead at TingTing"),
+                            children: [
+                              const Text(
+                                "Working at: TingTing\nExperience Level: 2+ years\nInterested in: Mobile Application Development, NodeJs, AI.",
+                                textAlign: TextAlign.center,
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () async {
+                                  final uri = Uri(
+                                    path:
+                                        'www.linkedin.com/in/deependra-bahadur-r-b69904221',
+                                    scheme: 'https',
+                                  );
+                                  await launchUrl(uri);
+                                },
+                                icon: Icon(
+                                  Icons.contact_page_rounded,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
                                 ),
-                                OutlinedButton.icon(
-                                  onPressed: () async {
-                                    final uri = Uri(
-                                      path:
-                                          'www.linkedin.com/in/deependra-bahadur-r-b69904221',
-                                      scheme: 'https',
-                                    );
-                                    await launchUrl(uri);
-                                  },
-                                  icon: Icon(
-                                    Icons.contact_page_rounded,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
-                                  ),
-                                  label: Text(
-                                    "Contact",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                        ),
-                                  ),
+                                label: Text(
+                                  "Contact",
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primaryContainer,
+                                      ),
                                 ),
-                                const SizedBox(
-                                  height: 12.0,
-                                )
-                              ],
-                            ),
-                            const SizedBox(
-                              height: 24.0,
-                            ),
-                            Text(
-                              "Crafted with ❤️ in India 🇮🇳",
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                            ),
-                            Text(
-                              '${AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता'} v3.0.0',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurfaceVariant,
-                                  ),
-                            ),
-                            const SizedBox(
-                              height: 16.0,
-                            ),
-                          ],
-                        ),
+                              ),
+                              const SizedBox(
+                                height: 12.0,
+                              )
+                            ],
+                          ),
+                          const SizedBox(
+                            height: 24.0,
+                          ),
+                          Text(
+                            "Crafted with ❤️ in India 🇮🇳",
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          Text(
+                            '${AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता'} v3.0.0',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          const SizedBox(
+                            height: 16.0,
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                );
-              },
+                    ),
+                  );
+                },
+              ),
             ),
 
             ExpansionTile(
-              initiallyExpanded: true,
               title: Text(
                 AppLocalizations.of(context)?.theme ?? 'Theme',
               ),
@@ -432,7 +435,6 @@ class SettingsPage extends StatelessWidget {
             ),
 
             ExpansionTile(
-              initiallyExpanded: true,
               title: Text(
                 AppLocalizations.of(context)?.language ?? 'Language',
               ),
@@ -467,7 +469,7 @@ class SettingsPage extends StatelessWidget {
               trailing: const Icon(Icons.rate_review_rounded),
               onTap: () async {
                 final uri = Uri.parse(
-                  'https://play.google.com/store/apps/details?id=com.gita',
+                  'https://$kAndroidURL',
                 );
                 await launchUrl(uri);
               },
@@ -501,7 +503,7 @@ class SettingsPage extends StatelessWidget {
                   return;
                 }
                 await Share.share(
-                  "Hey, It's a great app to read Bhagavad Gita. Download it from https://play.google.com/store/apps/details?id=com.gita\nAlso available on Web: https://shrimadbhagavadgita.web.app",
+                  "Hey, It's a great app to read Bhagavad Gita. Download it from https://$kAndroidURL\nAlso available on Web: https://shrimadbhagavadgita.web.app",
                 );
               },
             ),
@@ -593,7 +595,7 @@ class SettingsPage extends StatelessWidget {
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                text: '© 2024 ',
+                text: '© ${DateTime.now().year} ',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color:
                           Theme.of(context).colorScheme.surfaceContainerHighest,

@@ -8,6 +8,11 @@ class AppRouter {
   AppRouter() {
     _router = GoRouter(
       initialLocation: '/',
+      redirect: (context, state) {
+        final matched = state.matchedLocation;
+        if (matched.contains('.html')) return '/';
+        return null;
+      },
       routes: [
         GoRoute(
           path: '/',

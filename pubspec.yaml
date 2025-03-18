@@ -3,40 +3,38 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 3.0.0+7 # version: 3.0.0+7, date: 2024/06/13 12:45:00 + 5:30
+version: 3.0.0+8 # version: 3.0.0+8, date: 2024/08/03 12:30:00 + 5:30
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
 
 dependencies:
-  flutter:
+  flutter: # for building UI & apps
     sdk: flutter
-  flutter_localizations:
+  flutter_localizations: # for localization
     sdk: flutter
-  flutter_web_plugins:
+  flutter_web_plugins: # for web support
     sdk: flutter
-  
-  intl: any
 
-  equatable: ^2.0.5
-  flutter_bloc: ^8.1.6
-  hydrated_bloc: ^9.1.5 # not ready for web assembly
-  path_provider: ^2.1.3 # not ready for web assembly
-  string_contains: ^2.4.0
-  url_launcher: ^6.3.0
-  go_router: ^14.2.0
-  share_plus: ^9.0.0 # not ready for web assembly
+  intl: any # for internationalization & localization
 
-  # flutter_microsoft_clarity:
-  #   path: ../me/flutter-projects/flutter_microsoft_clarity
+  equatable: ^2.0.5 # for value equality
+  flutter_bloc: ^8.1.6 # for state management
+  hydrated_bloc: ^9.1.5 # for state persistence
+  path_provider: ^2.1.3 # for file system access
+  string_contains: ^2.4.0 # for string extensions & utilities
+  url_launcher: ^6.3.0 # for launching URIs
+  go_router: ^14.2.0 # for routing, navigation & deep-linking
+  share_plus: ^9.0.0 # for sharing content
+  adaptive_screen_utils: ^2.2.0 # for adaptive screen size & layout
 
 dev_dependencies:
-  flutter_lints: ^4.0.0
   flutter_test:
     sdk: flutter
-  
-  flutter_native_splash: ^2.4.0
-  icons_launcher: ^2.1.7
+
+  flutter_lints: ^4.0.0 # for linting
+  flutter_native_splash: ^2.4.0 # for native splash screen
+  icons_launcher: ^2.1.7 # for app icons
 
 flutter:
   uses-material-design: true

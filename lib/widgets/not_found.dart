@@ -13,6 +13,7 @@ class NotFound extends StatelessWidget {
       appBar: AppBar(),
       body: Center(
         child: ListView(
+          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.all(16.0),
           children: [
             if (mobile)

@@ -1,3 +1,4 @@
+import 'package:adaptive_screen_utils/adaptive_screen_utils.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,34 +14,51 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
+    final wearable = context.wearable;
+    final compact = context.compact;
     return Scaffold(
-      appBar: AppBar(
-        leading: Container(
-          padding: const EdgeInsets.all(8.0),
-          child: const Image(
-            image: AssetImage("gita/logo.png"),
-          ),
-        ),
-        centerTitle: true,
-        title: Text(
-          AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता',
-          maxLines: 2,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primary,
+      appBar: compact == false && wearable == false
+          ? AppBar(
+              leading: Container(
+                padding: const EdgeInsets.all(8.0),
+                child: const Image(
+                  image: AssetImage("gita/logo.png"),
+                ),
               ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.settings,
-            ),
-            onPressed: () => context.pushNamed(
-              'settings',
-            ),
-          ),
-        ],
-      ),
+              centerTitle: true,
+              title: Text(
+                AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता',
+                maxLines: 2,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                    ),
+              ),
+              actions: [
+                if (wearable == false)
+                  IconButton.filledTonal(
+                    onPressed: () => context.pushNamed(
+                      'settings',
+                    ),
+                    icon: const Icon(
+                      Icons.settings,
+                    ),
+                  ),
+              ],
+            )
+          : null,
+      floatingActionButton: wearable == true
+          ? IconButton.filled(
+              onPressed: () => context.pushNamed(
+                'settings',
+              ),
+              icon: const Icon(
+                Icons.settings,
+              ),
+            )
+          : null,
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       body: BlocBuilder<GitaBloc, GitaState>(
         builder: (context, state) {
           if (state.isLoading) {
@@ -50,7 +68,7 @@ class HomePage extends StatelessWidget {
                     'हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे\nहरे राम हरे राम\nराम राम हरे हरे॥',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: Theme.of(context).colorScheme.primaryContainer,
                     ),
               ),
             );
@@ -73,10 +91,9 @@ class HomePage extends StatelessWidget {
                     title: RichText(
                       text: TextSpan(
                         text: chapter.title(locale),
-                        style:
-                            Theme.of(context).textTheme.displaySmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                         children: [
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
@@ -89,7 +106,10 @@ class HomePage extends StatelessWidget {
                     ),
                     subtitle: Text(
                       chapter.meaning?.meaning(locale) ?? '',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: Theme.of(context).colorScheme.outline,
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
                     trailing: Text(
                       chapter.versesCount?.toString() ?? '',
@@ -126,10 +146,17 @@ class HomePage extends StatelessWidget {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimary,
+                          textStyle:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                         label: Text(
-                          AppLocalizations.of(context)?.read ?? '',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          AppLocalizations.of(context)?.read ?? 'Read',
                         ),
                         icon: const Icon(
                           Icons.book,
@@ -160,7 +187,7 @@ class HomePage extends StatelessWidget {
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
-                  text: '© 2024 ',
+                  text: '© ${DateTime.now().year} ',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Theme.of(context)
                             .colorScheme
@@ -210,3 +237,15 @@ class HomePage extends StatelessWidget {
     );
   }
 }
+
+/**
+compact | wearable | AppBar | FAB
+----------------------------------
+false   | false    | true   | false
+false   | true     | false  | true
+true    | false    | true   | false
+true    | true     | true   | false
+
+appBar: compact == false && wearable == false? AppBar() : null,
+floatingActionButton: wearable == true? FloatingActionButton() : null,
+ */

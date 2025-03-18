@@ -110,6 +110,7 @@ class ShlokaPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
+        physics: const BouncingScrollPhysics(),
         children: [
           if (mobile)
             const Image(
