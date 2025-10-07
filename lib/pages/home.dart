@@ -2,9 +2,10 @@ import 'package:adaptive_screen_utils/adaptive_screen_utils.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/gita/gita_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gita/l10n/app_localizations.dart';
 import 'package:gita/widgets/animated_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,9 +16,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
     final wearable = context.wearable;
-    final compact = context.compact;
     return Scaffold(
-      appBar: compact == false && wearable == false
+      appBar: wearable == false
           ? AppBar(
               leading: Container(
                 padding: const EdgeInsets.all(8.0),
@@ -28,7 +28,8 @@ class HomePage extends StatelessWidget {
               centerTitle: true,
               title: Text(
                 AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता',
-                maxLines: 2,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.primaryContainer,
@@ -41,7 +42,7 @@ class HomePage extends StatelessWidget {
                       'settings',
                     ),
                     icon: const Icon(
-                      Icons.settings,
+                      LucideIcons.settings,
                     ),
                   ),
               ],
@@ -53,7 +54,7 @@ class HomePage extends StatelessWidget {
                 'settings',
               ),
               icon: const Icon(
-                Icons.settings,
+                LucideIcons.settings,
               ),
             )
           : null,
@@ -98,7 +99,7 @@ class HomePage extends StatelessWidget {
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
                             child: done
-                                ? const Icon(Icons.done)
+                                ? const Icon(LucideIcons.check_check)
                                 : const SizedBox(),
                           ),
                         ],
@@ -159,7 +160,7 @@ class HomePage extends StatelessWidget {
                           AppLocalizations.of(context)?.read ?? 'Read',
                         ),
                         icon: const Icon(
-                          Icons.book,
+                          LucideIcons.book,
                         ),
                         onPressed: () => context.pushNamed(
                           'chapter',
@@ -176,7 +177,7 @@ class HomePage extends StatelessWidget {
                 height: 16,
               ),
               Text(
-                '${AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता'} v3.0.0',
+                AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -217,7 +218,7 @@ class HomePage extends StatelessWidget {
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Icon(
-                            Icons.launch_rounded,
+                            LucideIcons.link,
                             size: 16,
                             color: Theme.of(context).colorScheme.error,
                           ),

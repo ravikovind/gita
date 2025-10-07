@@ -3,7 +3,7 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 3.0.0+8 # version: 3.0.0+8, date: 2024/08/03 12:30:00 + 5:30
+version: 12.0.16+16
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -18,23 +18,29 @@ dependencies:
 
   intl: any # for internationalization & localization
 
-  equatable: ^2.0.5 # for value equality
-  flutter_bloc: ^8.1.6 # for state management
-  hydrated_bloc: ^9.1.5 # for state persistence
-  path_provider: ^2.1.3 # for file system access
-  string_contains: ^2.4.0 # for string extensions & utilities
-  url_launcher: ^6.3.0 # for launching URIs
-  go_router: ^14.2.0 # for routing, navigation & deep-linking
-  share_plus: ^9.0.0 # for sharing content
-  adaptive_screen_utils: ^2.2.0 # for adaptive screen size & layout
+  firebase_core: ^4.1.1 #firebase
+  firebase_analytics: ^12.0.2 # firebase analytics
+  firebase_crashlytics: ^5.0.2 # crashlytics
+
+  equatable: ^2.0.7 # for value equality
+  crypto: ^3.0.6 # crypto
+  path_provider: ^2.1.5 # for file system access
+  flutter_bloc: ^9.1.1 # for state management
+  hydrated_bloc: ^10.1.1 # for state persistence
+  url_launcher: ^6.3.2 # for launching URIs
+  go_router: ^16.2.4 # for routing, navigation & deep-linking
+  share_plus: ^12.0.0 # for sharing content
+  adaptive_screen_utils: ^2.4.0 # for adaptive screen size & layout
+  flutter_lucide: ^1.7.0 #icons
+  google_fonts: ^6.3.2 # for Google Fonts
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^4.0.0 # for linting
-  flutter_native_splash: ^2.4.0 # for native splash screen
-  icons_launcher: ^2.1.7 # for app icons
+  flutter_lints: ^6.0.0 # for linting
+  flutter_native_splash: ^2.4.6 # for native splash screen
+  icons_launcher: ^3.0.3 # for app icons
 
 flutter:
   uses-material-design: true
@@ -42,9 +48,3 @@ flutter:
 
   assets:
     - gita/
-    - fonts/
-
-  fonts:
-    - family: Mukta
-      fonts:
-        - asset: fonts/Mukta-Regular.ttf

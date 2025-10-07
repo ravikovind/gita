@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:gita/data/models/shloka.dart';
-import 'package:string_contains/string_contains.dart';
 
 /// [Chapter] class is used to represent a chapter in the Bhagavad Gita.
 class Chapter extends Equatable {
@@ -112,8 +111,8 @@ class Meaning extends Equatable {
   final String? hi;
 
   factory Meaning.fromJson(Map<String, dynamic> json) => Meaning(
-        en: json["en"]?.toString()..notNullValue,
-        hi: json["hi"]?.toString().notNullValue,
+        en: json["en"]?.toString()??'',
+        hi: json["hi"]?.toString()??'',
       );
 
   Map<String, dynamic> toJson() => {

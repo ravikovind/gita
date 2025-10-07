@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/core/utils/responsive.dart';
 import 'package:gita/data/models/shloka.dart';
@@ -81,7 +82,7 @@ class ShlokaPage extends StatelessWidget {
 
           /// share button
           IconButton(
-            icon: const Icon(Icons.share),
+            icon: const Icon(LucideIcons.share),
             onPressed: () async {
               final url =
                   'https://shrimadbhagavadgita.web.app/chapter/$number/verse/$verse';
@@ -100,10 +101,9 @@ class ShlokaPage extends StatelessWidget {
                 );
                 return;
               }
-              await Share.share(
-                url,
-                subject: shloka.metaOf(locale),
-              );
+              final params =
+                  ShareParams(text: url, subject: shloka.metaOf(locale));
+              await SharePlus.instance.share(params);
             },
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/utils/responsive.dart';
+import 'package:gita/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 class NotFound extends StatelessWidget {
@@ -44,7 +45,7 @@ class NotFound extends StatelessWidget {
                 minimumSize: const Size(200, 48.0),
               ),
               icon: const Icon(
-                Icons.arrow_back,
+                LucideIcons.arrow_left,
               ),
               label: const Text('Go Back/वापस जाएं'),
             ),

@@ -1,0 +1,64 @@
+/* TEAM */
+
+Developer: Ravi Kovind
+Company: Voltvave Innovations
+Site: https://voltvave.com
+Location: Bengaluru, Karnataka, India
+Contact: [ravi@voltvave.com]
+Role: Founder & Lead Developer
+Twitter: @ravi_kovind
+GitHub: github.com/ravikovind
+
+/* THANKS */
+
+Framework: Flutter
+Platform: Firebase Hosting
+Analytics: Google Analytics
+Icons: Lucide Icons
+Content: Bhagavad Gita (Public Domain)
+
+/* SITE */
+
+Standards: HTML5, CSS3, Dart
+Components: Flutter Web, Go Router
+Backend: Node.js, Express, MongoDB
+Tools: VS Code, Git
+Last update: 2025/10/07
+Language: Dart / JavaScript
+Doctype: HTML5
+IDE: Visual Studio Code
+
+/* DEDICATION */
+
+This website is dedicated to spreading the timeless wisdom
+of श्रीमद् भगवद् गीता (Bhagavad Gita) - The Song of The Lord.
+May Lord Krishna's teachings guide all who visit.
+
+Om Shanti 🕉️
+
+                       .__.
+                      (o.o)
+                       |=|
+                      __|__
+                    //.=|=.\\
+                   // .=|=. \\
+                   \\ .=|=. //
+                    \\(_=_)//
+                     (:| |:)
+                      || ||
+                      () ()
+                      || ||
+                      || ||
+                     ==' '==
+
+/* ATTRIBUTION */
+
+Built with ❤️ by Voltvave Innovations
+Inspired by the eternal wisdom of Bhagavad Gita
+For the benefit of seekers worldwide
+
+/* LICENSE */
+
+Code: MIT License (where applicable)
+Content: Public Domain (Bhagavad Gita text)
+Design: © 2025 Voltvave Innovations

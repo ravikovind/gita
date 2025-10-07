@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/data/models/chapter.dart';
 import 'package:gita/gita/gita_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:gita/l10n/app_localizations.dart';
 import 'package:gita/widgets/not_found.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -87,13 +88,12 @@ class ChapterPage extends StatelessWidget {
                 return;
               }
 
-              await Share.share(
-                url,
-                subject:
-                    "${AppLocalizations.of(context)?.chapter(number) ?? "अध्याय [Chapter] ${chapter.chapterNumber}"}: ${chapter.title(locale)}",
-              );
+              final subject =
+                  "${AppLocalizations.of(context)?.chapter(number) ?? "अध्याय [Chapter] ${chapter.chapterNumber}"}: ${chapter.title(locale)}";
+              final params = ShareParams(text: url, subject: subject);
+              await SharePlus.instance.share(params);
             },
-            icon: const Icon(Icons.share),
+            icon: const Icon(LucideIcons.share),
           ),
         ],
       ),

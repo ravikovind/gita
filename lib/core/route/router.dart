@@ -1,16 +1,35 @@
 import 'package:gita/pages/chapter.dart';
 import 'package:gita/pages/home.dart';
-import 'package:gita/pages/setting.dart';
+import 'package:gita/pages/settings.dart';
 import 'package:gita/pages/shloka.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:firebase_analytics/firebase_analytics.dart';
 
 class AppRouter {
   AppRouter() {
     _router = GoRouter(
       initialLocation: '/',
       redirect: (context, state) {
-        final matched = state.matchedLocation;
-        if (matched.contains('.html')) return '/';
+        final location = state.matchedLocation;
+        analytics
+            .logScreenView(
+              screenName: location,
+              screenClass: 'AppRouter',
+              parameters: {
+                'location': location,
+                ...state.uri.queryParameters,
+                ...state.pathParameters,
+              },
+            )
+            .then(
+              (value) => null,
+            )
+            .onError(
+              (error, stackTrace) => null,
+            );
+
+        if (location.contains('.html')) return '/';
         return null;
       },
       routes: [
@@ -66,6 +85,7 @@ class AppRouter {
     );
   }
 
+  final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   late final GoRouter _router;
   GoRouter get router => _router;
 }

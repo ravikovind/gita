@@ -1,34 +1,150 @@
 {
-  "hosting": [
-    {
-      "site": "bhagavad-gita-india",
-      "public": "build/web",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ],
-      "rewrites": [
+    "hosting": [
         {
-          "source": "**",
-          "destination": "/index.html"
-        }
-      ]
-    },
-    {
-      "site": "shrimadbhagavadgita",
-      "public": "build/web",
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ],
-      "rewrites": [
+            "site": "bhagavad-gita-india",
+            "public": "build/web",
+            "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/node_modules/**"
+            ],
+            "headers": [
+                {
+                    "source": "/sitemap.xml",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/xml; charset=utf-8"
+                        },
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=86400"
+                        },
+                        {
+                            "key": "X-Content-Type-Options",
+                            "value": "nosniff"
+                        }
+                    ]
+                },
+                {
+                    "source": "/robots.txt",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "text/plain; charset=utf-8"
+                        }
+                    ]
+                },
+                {
+                    "source": "/humans.txt",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "text/plain; charset=utf-8"
+                        }
+                    ]
+                },
+                {
+                    "source": "/.well-known/security.txt",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "text/plain; charset=utf-8"
+                        },
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=86400"
+                        }
+                    ]
+                },
+                {
+                    "source": "**/*.@(jpg|jpeg|gif|png|svg|webp)",
+                    "headers": [
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=31536000, immutable"
+                        }
+                    ]
+                },
+                {
+                    "source": "**/*.@(js|css)",
+                    "headers": [
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=31536000, immutable"
+                        }
+                    ]
+                }
+            ],
+            "rewrites": [
+                {
+                    "source": "**",
+                    "destination": "/index.html"
+                }
+            ],
+            "cleanUrls": true
+        },
         {
-          "source": "**",
-          "destination": "/index.html"
+            "site": "shrimadbhagavadgita",
+            "public": "build/web",
+            "ignore": [
+                "firebase.json",
+                "**/.*",
+                "**/node_modules/**"
+            ],
+            "headers": [
+                {
+                    "source": "/sitemap.xml",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "application/xml; charset=utf-8"
+                        },
+                        {
+                            "key": "Cache-Control",
+                            "value": "public, max-age=86400"
+                        }
+                    ]
+                },
+                {
+                    "source": "/robots.txt",
+                    "headers": [
+                        {
+                            "key": "Content-Type",
+                            "value": "text/plain; charset=utf-8"
+                        }
+                    ]
+                }
+            ],
+            "rewrites": [
+                {
+                    "source": "**",
+                    "destination": "/index.html"
+                }
+            ]
         }
-      ]
+    ],
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "bhagavad-gita-india",
+                    "appId": "1:485908531571:android:5d0ba5436a7f1e18539d06",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "bhagavad-gita-india",
+                    "configurations": {
+                        "android": "1:485908531571:android:5d0ba5436a7f1e18539d06",
+                        "ios": "1:485908531571:ios:24298e4b364d89ee539d06",
+                        "macos": "1:485908531571:ios:24298e4b364d89ee539d06",
+                        "web": "1:485908531571:web:23bb1acc15c28e63539d06",
+                        "windows": "1:485908531571:web:4e0cf265b52c0b43539d06"
+                    }
+                }
+            }
+        }
     }
-  ]
 }

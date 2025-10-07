@@ -1,0 +1,5 @@
+Contact: mailto:ravi@voltvave.com
+Preferred-Languages: en, hi
+Canonical: https://bhagavad-gita-india.web.app/.well-known/security.txt
+Policy: https://bhagavad-gita-india.web.app/settings
+Expires: 2026-10-01T00:00:00Z

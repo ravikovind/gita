@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart' show Locale;
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 part 'localization_event.dart';
