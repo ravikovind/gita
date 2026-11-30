@@ -3,7 +3,7 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 12.0.16+16
+version: 25.1.0+31
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
@@ -19,7 +19,6 @@ dependencies:
   intl: any # for internationalization & localization
 
   firebase_core: ^4.1.1 #firebase
-  firebase_analytics: ^12.0.2 # firebase analytics
   firebase_crashlytics: ^5.0.2 # crashlytics
 
   equatable: ^2.0.7 # for value equality
@@ -33,6 +32,7 @@ dependencies:
   adaptive_screen_utils: ^2.4.0 # for adaptive screen size & layout
   flutter_lucide: ^1.7.0 #icons
   google_fonts: ^6.3.2 # for Google Fonts
+  flutter_widget_from_html: ^0.17.1
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +41,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0 # for linting
   flutter_native_splash: ^2.4.6 # for native splash screen
   icons_launcher: ^3.0.3 # for app icons
+  package_rename: ^1.10.0 # updating display name
 
 flutter:
   uses-material-design: true

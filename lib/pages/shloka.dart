@@ -56,7 +56,7 @@ class ShlokaPage extends StatelessWidget {
             value: done,
             onChanged: (value) {
               if (value == true) {
-                context.read<GitaBloc>().add(Read(chapter.copyWith(shlokas: [
+                context.read<GitaBloc>().add(MarkedAsRead(chapter.copyWith(shlokas: [
                       Shloka(
                         verseNumber: verse,
                       ),
@@ -66,7 +66,7 @@ class ShlokaPage extends StatelessWidget {
                 return;
               }
               context.read<GitaBloc>().add(
-                    UnRead(
+                    MarkedAsUnRead(
                       chapter.copyWith(
                           shlokas: [
                         ...chapter.shlokas.where(

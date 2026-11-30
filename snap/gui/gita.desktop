@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Gita
+Comment=श्रीमद् भगवद् गीता - The Song of The Lord
+Exec=gita
+Icon=${SNAP}/meta/gui/gita.png
+Terminal=false
+Type=Application
+Categories=Education;Literature;
+StartupNotify=true

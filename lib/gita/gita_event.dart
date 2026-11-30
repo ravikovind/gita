@@ -8,15 +8,15 @@ abstract class GitaEvent extends Equatable {
 
 class Chapters extends GitaEvent {}
 
-class Read extends GitaEvent {
-  const Read(this.chapter);
+class MarkedAsRead extends GitaEvent {
+  const MarkedAsRead(this.chapter);
   final Chapter chapter;
   @override
   List<Object> get props => [chapter];
 }
 
-class UnRead extends GitaEvent {
-  const UnRead(this.chapter);
+class MarkedAsUnRead extends GitaEvent {
+  const MarkedAsUnRead(this.chapter);
   final Chapter chapter;
   @override
   List<Object> get props => [chapter];

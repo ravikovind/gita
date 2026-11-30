@@ -9,3 +9,9 @@ icons_launcher:
       enable: true
     web:
       enable: true
+    macos:
+      enable: true
+    windows:
+      enable: true
+    linux:
+      enable: true

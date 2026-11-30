@@ -14,23 +14,23 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
     required this.repository,
   }) : super(const GitaState()) {
     on<Chapters>(_onChapters);
-    on<Read>(_onRead);
-    on<UnRead>(_onUnRead);
+    on<MarkedAsRead>(_onRead);
+    on<MarkedAsUnRead>(_onUnRead);
   }
 
   final Repository repository;
 
   FutureOr<void> _onChapters(Chapters event, Emitter<GitaState> emit) async {
     try {
-      emit(state.copyWith(isLoading: true));
+      emit(state.copyWith(busy: true));
       final List<Chapter> chapters = await repository.chapters();
-      emit(state.copyWith(isLoading: false, chapters: [...chapters]));
+      emit(state.copyWith(busy: false, chapters: [...chapters]));
     } on Exception catch (_) {
-      emit(state.copyWith(isLoading: false));
+      emit(state.copyWith(busy: false));
     }
   }
 
-  FutureOr<void> _onRead(Read event, Emitter<GitaState> emit) async {
+  FutureOr<void> _onRead(MarkedAsRead event, Emitter<GitaState> emit) async {
     try {
       final completed = {...state.completed};
       final number = event.chapter.chapterNumber ?? 0;
@@ -43,11 +43,11 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
       completed[number] = completedVerses;
       emit(state.copyWith(completed: completed));
     } on Exception catch (_) {
-      emit(state.copyWith(isLoading: false));
+      emit(state.copyWith(busy: false));
     }
   }
 
-  FutureOr<void> _onUnRead(UnRead event, Emitter<GitaState> emit) async {
+  FutureOr<void> _onUnRead(MarkedAsUnRead event, Emitter<GitaState> emit) async {
     try {
       final completed = {...state.completed};
       final number = event.chapter.chapterNumber ?? 0;
@@ -64,7 +64,7 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
       }
       emit(state.copyWith(completed: completed));
     } on Exception catch (_) {
-      emit(state.copyWith(isLoading: false));
+      emit(state.copyWith(busy: false));
     }
   }
 

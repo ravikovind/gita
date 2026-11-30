@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:gita/core/route/routes.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/data/models/chapter.dart';
 import 'package:gita/gita/gita_bloc.dart';
@@ -53,13 +54,13 @@ class ChapterPage extends StatelessWidget {
             value: done,
             onChanged: (value) {
               if (value == true) {
-                context.read<GitaBloc>().add(Read(chapter.copyWith(
+                context.read<GitaBloc>().add(MarkedAsRead(chapter.copyWith(
                     shlokas: shlokas
                         .where((element) =>
                             completedVerses.contains(element.verseNumber))
                         .toList())));
               } else {
-                context.read<GitaBloc>().add(UnRead(chapter.copyWith(
+                context.read<GitaBloc>().add(MarkedAsUnRead(chapter.copyWith(
                     shlokas: shlokas
                         .where((element) =>
                             completedVerses.contains(element.verseNumber))
@@ -125,7 +126,7 @@ class ChapterPage extends StatelessWidget {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 onTap: () => context.pushNamed(
-                  'shloka',
+                  kVerseRoute,
                   pathParameters: {
                     'chapter': number.toString(),
                     'verse': verse.toString(),

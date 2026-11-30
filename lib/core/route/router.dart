@@ -1,46 +1,36 @@
+import 'package:gita/pages/about_us.dart';
 import 'package:gita/pages/chapter.dart';
+import 'package:gita/pages/contact_us.dart';
+import 'package:gita/pages/download.dart';
+import 'package:gita/pages/error.dart';
 import 'package:gita/pages/home.dart';
+import 'package:gita/pages/privacy_policy.dart';
 import 'package:gita/pages/settings.dart';
 import 'package:gita/pages/shloka.dart';
+import 'package:gita/pages/terms_n_conditions.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'routes.dart';
 
 class AppRouter {
   AppRouter() {
     _router = GoRouter(
-      initialLocation: '/',
+      initialLocation: kInitialRoute,
       redirect: (context, state) {
         final location = state.matchedLocation;
-        analytics
-            .logScreenView(
-              screenName: location,
-              screenClass: 'AppRouter',
-              parameters: {
-                'location': location,
-                ...state.uri.queryParameters,
-                ...state.pathParameters,
-              },
-            )
-            .then(
-              (value) => null,
-            )
-            .onError(
-              (error, stackTrace) => null,
-            );
-
         if (location.contains('.html')) return '/';
         return null;
       },
+      errorBuilder: (context, state) => const ErrorPage(),
       routes: [
         GoRoute(
-          path: '/',
-          name: '/',
+          path: kInitialRoute,
+          name: kInitialRoute,
           builder: (context, state) => const HomePage(),
           routes: [
             GoRoute(
-              path: 'chapter/:chapter',
-              name: 'chapter',
+              path: '$kChapterRoute/:$kChapterRoute',
+              name: kChapterRoute,
               builder: (context, state) {
                 final chapter =
                     int.tryParse('${state.pathParameters['chapter']}') ?? 0;
@@ -54,8 +44,8 @@ class AppRouter {
               },
             ),
             GoRoute(
-              path: 'chapter/:chapter/verse/:verse',
-              name: 'shloka',
+              path: '$kChapterRoute/:$kChapterRoute/$kVerseRoute/:$kVerseRoute',
+              name: kVerseRoute,
               builder: (context, state) {
                 final chapter =
                     int.tryParse('${state.pathParameters['chapter']}') ?? 0;
@@ -75,9 +65,34 @@ class AppRouter {
               },
             ),
             GoRoute(
-              path: 'settings',
-              name: 'settings',
+              path: kSettingsRoute,
+              name: kSettingsRoute,
               builder: (context, state) => const SettingsPage(),
+            ),
+            GoRoute(
+              path: kPrivacyPolicyRoute,
+              name: kPrivacyPolicyRoute,
+              builder: (context, state) => const PrivacyPolicyPage(),
+            ),
+            GoRoute(
+              path: kTermsAndConditionsRoute,
+              name: kTermsAndConditionsRoute,
+              builder: (context, state) => const TermsConditionsPage(),
+            ),
+            GoRoute(
+              path: kAboutUsRoute,
+              name: kAboutUsRoute,
+              builder: (context, state) => const AboutUsPage(),
+            ),
+            GoRoute(
+              path: kContactUsRoute,
+              name: kContactUsRoute,
+              builder: (context, state) => const ContactUsPage(),
+            ),
+            GoRoute(
+              path: kDownloadRoute,
+              name: kDownloadRoute,
+              builder: (context, state) => const DownloadPage(),
             ),
           ],
         ),
@@ -85,7 +100,6 @@ class AppRouter {
     );
   }
 
-  final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
   late final GoRouter _router;
   GoRouter get router => _router;
 }

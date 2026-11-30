@@ -2,23 +2,23 @@ part of 'gita_bloc.dart';
 
 class GitaState extends Equatable {
   const GitaState({
-    this.isLoading = false,
+    this.busy = false,
     this.chapters = const <Chapter>[],
     this.completed = const <int, List<int>>{},
   });
-  final bool isLoading;
+  final bool busy;
   final List<Chapter> chapters;
   final Map<int, List<int>> completed;
 
   /// copyWith method is used to create a new instance of GitaState
   /// with the updated values.
   GitaState copyWith({
-    bool? isLoading,
+    bool? busy,
     List<Chapter>? chapters,
     Map<int, List<int>>? completed,
   }) {
     return GitaState(
-      isLoading: isLoading ?? this.isLoading,
+      busy: busy ?? this.busy,
       chapters: chapters ?? this.chapters,
       completed: completed ?? this.completed,
     );
@@ -59,7 +59,7 @@ class GitaState extends Equatable {
 
   @override
   List<Object> get props => [
-        isLoading,
+        busy,
         chapters,
         completed,
       ];

@@ -22,14 +22,11 @@ import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, PlatformDispatcher;
 import 'package:path_provider/path_provider.dart';
 
+/// [main] is the entry point of the application.
 Future<void> main() async {
   try {
+    /// [WidgetsFlutterBinding.ensureInitialized] is used to ensure that the Flutter binding is initialized.
     WidgetsFlutterBinding.ensureInitialized();
-
-    /// [firebase] initialize
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
 
     /// [usePathUrlStrategy] is used to set the url path strategy of the application.
     if (kIsWeb) usePathUrlStrategy();
@@ -50,6 +47,12 @@ Future<void> main() async {
             ),
       encryptionCipher: cipher,
     );
+
+    /// [firebase] initialize
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
     // non-async exceptions
     FlutterError.onError = (errorDetails) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
@@ -71,13 +74,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
         providers: [
-          /// gita
-          BlocProvider<GitaBloc>(
-            create: (context) => GitaBloc(
-              repository: RepositoryImpl(service: Service()),
-            )..add(Chapters()),
-          ),
-
           /// theme
           BlocProvider<ThemeBloc>(
             create: (context) => ThemeBloc(),
@@ -86,6 +82,13 @@ class MyApp extends StatelessWidget {
           /// localization
           BlocProvider<LocalizationBloc>(
             create: (context) => LocalizationBloc(),
+          ),
+
+          /// gita
+          BlocProvider<GitaBloc>(
+            create: (context) => GitaBloc(
+              repository: RepositoryImpl(service: Service()),
+            )..add(Chapters()),
           ),
         ],
         child: BlocBuilder<ThemeBloc, (ThemeMode, TextSizeMode)>(

@@ -1,0 +1,29 @@
+name: gita
+version: 25.1.0
+summary: श्रीमद् भगवद् गीता
+description: श्रीमद् भगवद् गीता [Srimad Bhagavad Gita - The Song of The Lord].
+
+confinement: strict
+base: core22
+grade: stable
+
+slots:
+  dbus-gita:
+    interface: dbus
+    bus: session
+    name: com.gita
+
+apps:
+  gita:
+    command: gita
+    extensions: [gnome]
+    plugs:
+      - network
+    slots:
+      - dbus-gita
+
+parts:
+  gita:
+    source: .
+    plugin: flutter
+    flutter-target: lib/main.dart
