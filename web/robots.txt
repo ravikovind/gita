@@ -5,6 +5,8 @@ Allow: /
 
 # Allow all content
 Allow: /*.js
+Allow: /*.wasm
+Allow: /*.json
 Allow: /*.css
 Allow: /*.png
 Allow: /*.jpg

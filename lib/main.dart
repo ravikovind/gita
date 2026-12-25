@@ -11,6 +11,8 @@ import 'package:flutter_edge_ai_llama/flutter_edge_ai_llama.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:gita/core/route/router.dart';
 import 'package:gita/core/utils/contants.dart';
+import 'package:gita/core/utils/storage_cleanup_stub.dart'
+    if (dart.library.io) 'package:gita/core/utils/storage_cleanup_io.dart';
 import 'package:gita/core/utils/theme.dart';
 import 'package:gita/data/repositories/repository.dart';
 import 'package:gita/data/services/service.dart';
@@ -23,59 +25,88 @@ import 'l10n/app_localizations.dart';
 import 'package:gita/theme/theme_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, PlatformDispatcher;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb, PlatformDispatcher;
 import 'package:path_provider/path_provider.dart';
 
 /// [main] is the entry point of the application.
 Future<void> main() async {
-  try {
-    /// [WidgetsFlutterBinding.ensureInitialized] is used to ensure that the Flutter binding is initialized.
-    WidgetsFlutterBinding.ensureInitialized();
+  /// [WidgetsFlutterBinding.ensureInitialized] is used to ensure that the Flutter binding is initialized.
+  WidgetsFlutterBinding.ensureInitialized();
 
-    /// [usePathUrlStrategy] is used to set the url path strategy of the application.
-    if (kIsWeb) usePathUrlStrategy();
-    if (kIsWeb) GoRouter.optionURLReflectsImperativeAPIs = true;
+  /// [usePathUrlStrategy] is used to set the url path strategy of the application.
+  if (kIsWeb) usePathUrlStrategy();
+  if (kIsWeb) GoRouter.optionURLReflectsImperativeAPIs = true;
 
-    /// [key] is used to encrypt the data of the application.
-    final key = sha256.convert(utf8.encode(kPassword)).bytes;
+  await _initHydratedStorage();
+  await _initOptionalFirebase();
+  await _initEdgeAi();
 
-    /// [cipher] is used to encrypt the data of the application.
-    final cipher = HydratedAesCipher(key);
+  return runApp(const MyApp());
+}
 
-    /// hydrated bloc
+Future<void> _initHydratedStorage() async {
+  final key = sha256.convert(utf8.encode(kPassword)).bytes;
+  final cipher = HydratedAesCipher(key);
+
+  if (kIsWeb) {
     HydratedBloc.storage = await HydratedStorage.build(
-      storageDirectory: kIsWeb
-          ? HydratedStorageDirectory.web
-          : HydratedStorageDirectory(
-              (await getApplicationDocumentsDirectory()).path,
-            ),
+      storageDirectory: HydratedStorageDirectory.web,
       encryptionCipher: cipher,
     );
+    return;
+  }
 
-    /// [firebase] initialize
+  final dirPath = (await getApplicationDocumentsDirectory()).path;
+  try {
+    HydratedBloc.storage = await HydratedStorage.build(
+      storageDirectory: HydratedStorageDirectory(dirPath),
+      encryptionCipher: cipher,
+    );
+  } catch (_) {
+    // Recover automatically if an existing Hive box is corrupted or uses an older cipher.
+    await clearCorruptedHydratedBox(dirPath);
+    HydratedBloc.storage = await HydratedStorage.build(
+      storageDirectory: HydratedStorageDirectory(dirPath),
+      encryptionCipher: cipher,
+    );
+  }
+}
+
+Future<void> _initOptionalFirebase() async {
+  try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+  } catch (_) {
+    // Firebase is optional on platforms without configuration (e.g. Linux).
+    return;
+  }
 
-    /// [flutter_edge_ai] initialize llama.cpp + LiteRT-LM engines
+  final crashlyticsSupported = !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+  if (!crashlyticsSupported) return;
+
+  FlutterError.onError = (errorDetails) {
+    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+}
+
+Future<void> _initEdgeAi() async {
+  try {
     await FlutterEdgeAi.initialize(
       inferenceEngines: const [
         LlamaEngineProvider(),
         LiteRtLmEngine(),
       ],
     );
-
-    // non-async exceptions
-    FlutterError.onError = (errorDetails) {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-    };
-    // async exceptions
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
-  } on Exception catch (_) {}
-  return runApp(const MyApp());
+  } catch (_) {}
 }
 
 final theme = MaterialTheme(

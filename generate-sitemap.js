@@ -40,12 +40,22 @@ function generateSitemap() {
         priority: '1.0'
     });
 
-    // Settings page
-    urls.push({
-        loc: BASE_URL + '/settings',
-        lastmod: now,
-        changefreq: 'monthly',
-        priority: '0.5'
+    // App feature & static pages
+    [
+        { path: '/ask-gita', changefreq: 'weekly', priority: '0.9' },
+        { path: '/download', changefreq: 'monthly', priority: '0.7' },
+        { path: '/about-us', changefreq: 'monthly', priority: '0.6' },
+        { path: '/settings', changefreq: 'monthly', priority: '0.5' },
+        { path: '/contact-us', changefreq: 'monthly', priority: '0.4' },
+        { path: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
+        { path: '/terms-and-conditions', changefreq: 'yearly', priority: '0.3' },
+    ].forEach((page) => {
+        urls.push({
+            loc: BASE_URL + page.path,
+            lastmod: now,
+            changefreq: page.changefreq,
+            priority: page.priority
+        });
     });
 
     // Chapter pages

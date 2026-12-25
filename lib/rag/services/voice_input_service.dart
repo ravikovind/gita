@@ -9,18 +9,25 @@ class VoiceInputService {
   /// Whether the microphone is actively listening.
   final ValueNotifier<bool> isListening = ValueNotifier<bool>(false);
 
+  bool get _isSupported => defaultTargetPlatform != TargetPlatform.linux;
+
   /// Initializes speech recognition and checks microphone permission.
   Future<bool> ensureMicPermission() async {
-    if (_initialized) return _stt.hasPermission;
-    _initialized = await _stt.initialize(
-      onStatus: (status) {
-        if (status == 'done' || status == 'notListening') {
-          isListening.value = false;
-        }
-      },
-      onError: (_) => isListening.value = false,
-    );
-    return _initialized;
+    if (!_isSupported) return false;
+    try {
+      if (_initialized) return await _stt.hasPermission;
+      _initialized = await _stt.initialize(
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            isListening.value = false;
+          }
+        },
+        onError: (_) => isListening.value = false,
+      );
+      return _initialized;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> toggleListen({
@@ -56,7 +63,10 @@ class VoiceInputService {
 
   Future<void> stop() async {
     isListening.value = false;
-    await _stt.stop();
+    if (!_isSupported) return;
+    try {
+      await _stt.stop();
+    } catch (_) {}
   }
 
   void dispose() {

@@ -98,7 +98,7 @@ const html = """
 </head>
 <body>
     <div class="container">
-        <p class="last-updated">Last updated: October 10, 2025</p>
+        <p class="last-updated">Last updated: December 26, 2026</p>
 
         <p>This Privacy Policy explains how we collect, use, and protect your information when you use our Service. It also outlines your privacy rights and how the law protects you.</p>
 
@@ -150,8 +150,19 @@ const html = """
         <h3>Data Retention</h3>
         <p>Crash reports and diagnostic data collected by Firebase Crashlytics are retained for 90 days, after which they are automatically deleted from Google's servers. This data is used solely to improve the stability and performance of our Application.</p>
 
+        <h3>On-Device AI &amp; Retrieval-Augmented Generation (RAG)</h3>
+        <p>The Application includes <strong>Gita AI</strong>, a conversational assistant powered by local Retrieval-Augmented Generation (RAG) over Bhagavad Gita verses and commentaries.</p>
+        <ul>
+            <li><strong>Local Processing:</strong> Verse retrieval (BM25/vector search), AI inference, conversation history, and cached answers run and are stored locally on your Device. Your questions and AI conversations are never sent to our servers.</li>
+            <li><strong>Optional Model Downloads:</strong> If you choose to download an on-device AI model, the model weights are fetched directly from third-party model hosts (such as Hugging Face). Those downloads are subject to the respective host's privacy policy and terms.</li>
+            <li><strong>Web Platform:</strong> On the Web version, Gita AI uses local scripture retrieval without sending your queries to external AI APIs.</li>
+        </ul>
+
+        <h3>Voice Input &amp; Text-to-Speech (Audio)</h3>
+        <p>Voice input (speech-to-text) and Read Aloud (text-to-speech) use your Device or browser's native operating system speech services. Microphone permission is optional and only requested when you choose to speak a question. We do not record, store, or upload your voice audio.</p>
+
         <h3>Third-Party Services</h3>
-        <p>Apart from Firebase Crashlytics for crash reporting, we do not use any other third-party services that collect, monitor, or analyze user data.</p>
+        <p>Apart from Firebase Crashlytics for crash reporting (and optional third-party model file downloads you initiate for on-device AI), we do not use any other third-party services that collect, monitor, or analyze user data.</p>
 
         <h2>Children's Privacy</h2>
         <p>Our Service does not address anyone under the age of 13. We do not knowingly collect any information from anyone under the age of 13. Since we do not collect personal data, there is no personally identifiable information that could be inadvertently collected from children.</p>
@@ -176,7 +187,7 @@ const html = """
         <p>If you have any questions about this Privacy Policy, You can contact us:</p>
 
         <ul>
-            <li>By email: <a href="mailto:joiamore.help@gmail.com">joiamore.help@gmail.com</a></li>
+            <li>By email: <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a></li>
         </ul>
     </div>
 </body>

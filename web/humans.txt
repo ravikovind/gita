@@ -1,10 +1,9 @@
 /* TEAM */
 
 Developer: Ravi Kovind
-Company: Voltvave Innovations
-Site: https://voltvave.com
+Site: https://bhagavad-gita-india.web.app
 Location: Bengaluru, Karnataka, India
-Contact: [ravi@voltvave.com]
+Contact: [hey.ravikovind@gmail.com]
 Role: Founder & Lead Developer
 Twitter: @ravi_kovind
 GitHub: github.com/ravikovind
@@ -23,7 +22,7 @@ Standards: HTML5, CSS3, Dart
 Components: Flutter Web, Go Router
 Backend: Node.js, Express, MongoDB
 Tools: VS Code, Git
-Last update: 2025/10/07
+Last update: 2026/10/07
 Language: Dart / JavaScript
 Doctype: HTML5
 IDE: Visual Studio Code
@@ -53,7 +52,7 @@ Om Shanti 🕉️
 
 /* ATTRIBUTION */
 
-Built with ❤️ by Voltvave Innovations
+Built with ❤️ by Ravi Kovind
 Inspired by the eternal wisdom of Bhagavad Gita
 For the benefit of seekers worldwide
 
@@ -61,4 +60,4 @@ For the benefit of seekers worldwide
 
 Code: MIT License (where applicable)
 Content: Public Domain (Bhagavad Gita text)
-Design: © 2025 Voltvave Innovations
+Design: © 2026 Ravi Kovind

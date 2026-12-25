@@ -122,7 +122,7 @@ const html = """
 
         <h2>About the Bhagavad Gita</h2>
         <p>The Bhagavad Gita (Sanskrit: भगवद्गीता, lit. "The Song of God"), often referred to as the Gita, is a 701-verse Hindu scripture that is part of the epic Mahabharata (chapters 23–40 of Bhishma Parva), dated to the second century BCE.</p>
-        
+
         <p>It is considered to be one of the main holy scriptures for Hinduism. The Gita is set in a narrative framework of a dialogue between Pandava prince Arjuna and his guide and charioteer Lord Krishna. At the start of the Dharma Yuddha (righteous war) between Pandavas and Kauravas, Arjuna is filled with moral dilemma and despair about the violence and death the war will cause.</p>
 
         <p>He wonders if he should renounce and seeks Krishna's counsel, whose answers and discourse constitute the Bhagavad Gita. Krishna counsels Arjuna to "fulfill his Kshatriya (warrior) duty to uphold the Dharma" through "selfless action".</p>
@@ -139,7 +139,9 @@ const html = """
             <li><strong>Bookmarks:</strong> Save your favorite verses for quick access</li>
             <li><strong>Customization:</strong> Adjust font sizes and themes for comfortable reading</li>
             <li><strong>Offline Access:</strong> Read the Gita anytime, anywhere without internet</li>
-            <li><strong>Free Forever:</strong> No ads, no subscriptions, completely free</li>
+            <li><strong>Gita AI (Local RAG):</strong> Ask questions and get verse-grounded answers with optional on-device AI models</li>
+            <li><strong>Voice &amp; Audio:</strong> Speak questions or listen to verses with native speech support</li>
+            <li><strong>Free &amp; Open Source:</strong> No ads, no subscriptions, open-source under the MIT License</li>
         </ul>
 
         <h2>Development Team</h2>
@@ -171,16 +173,17 @@ const html = """
         <ul>
             <li><strong>Android:</strong> Available on Google Play Store for phones, tablets, Android TV, and Wear OS</li>
             <li><strong>Web:</strong> Accessible at <a href="https://shrimadbhagavadgita.web.app" target="_blank">shrimadbhagavadgita.web.app</a></li>
-            <li><strong>iOS & macOS:</strong> Coming Soon</li>
-            <li><strong>Windows:</strong> Coming Soon</li>
+            <li><strong>Linux &amp; Windows:</strong> Desktop builds available via <a href="https://github.com/ravikovind/gita/releases" target="_blank">GitHub Releases</a></li>
+            <li><strong>iOS &amp; macOS:</strong> Coming Soon</li>
         </ul>
 
-        <h2>Data Source & Acknowledgment</h2>
+        <h2>Data Source &amp; Acknowledgment</h2>
         <p>The content in this application is sourced from Pt. Prashant Tripathi's comprehensive Bhagavad Gita API. We express our deepest gratitude for making this sacred knowledge freely available to developers and the public.</p>
 
-        <h2>Open Source & Contribution</h2>
-        <p>We believe in the power of open collaboration. If you're interested in contributing to this project, whether through code, translations, or content improvements, we'd love to hear from you.</p>
-        <p>Contact us at: <a href="mailto:joiamore.help@gmail.com">joiamore.help@gmail.com</a></p>
+        <h2>Open Source &amp; Contribution</h2>
+        <p><strong>Bhagavad Gita: Hindi &amp; English is an open-source project</strong> released under the <strong>MIT License</strong>. We believe in the power of open collaboration—you can explore the source code, report issues, or contribute via pull requests on GitHub.</p>
+        <p><strong>GitHub Repository:</strong> <a href="https://github.com/ravikovind/gita" target="_blank">github.com/ravikovind/gita</a></p>
+        <p>Contact us at: <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a></p>
 
         <h2>Our Mission</h2>
         <p>Our goal is to preserve and share the timeless wisdom of the Bhagavad Gita with the modern world. We strive to make this ancient scripture accessible, understandable, and relevant to people from all walks of life.</p>
@@ -188,7 +191,7 @@ const html = """
         <div class="footer">
             <p><strong>Crafted with ❤️ in India 🇮🇳</strong></p>
             <p class="sanskrit-title">ॐ [श्रीमद् भगवद् गीता] ॐ</p>
-            <p class="subtitle">© 2025 Bhagavad Gita: Hindi & English</p>
+            <p class="subtitle">© 2026 Bhagavad Gita: Hindi & English</p>
         </div>
     </div>
 </body>

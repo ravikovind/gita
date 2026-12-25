@@ -8,9 +8,9 @@
   <!-- Primary Meta Tags -->
   <title>श्रीमद् भगवद् गीता | Bhagavad Gita - The Song of The Lord</title>
   <meta name="title" content="श्रीमद् भगवद् गीता | Bhagavad Gita - The Song of The Lord">
-  <meta name="description" content="Read and explore the sacred श्रीमद् भगवद् गीता (Bhagavad Gita) - timeless spiritual wisdom and teachings of Lord Krishna. Access all 18 chapters with translations and meanings.">
+  <meta name="description" content="Read and explore the sacred श्रीमद् भगवद् गीता (Bhagavad Gita) - timeless spiritual wisdom and teachings of Lord Krishna. Access all 18 chapters with translations, meanings, and local-first Gita AI.">
   <meta name="keywords" content="Bhagavad Gita, Gita, श्रीमद् भगवद् गीता, Krishna, Arjuna, Hindu scripture, spiritual wisdom, Mahabharata, Sanskrit, philosophy, yoga, dharma">
-  <meta name="author" content="Voltvave Innovations">
+  <meta name="author" content="Ravi Kovind">
   <meta name="robots" content="index, follow">
   <meta name="language" content="Hindi, English, Sanskrit">
   <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -38,6 +38,7 @@
   <meta name="twitter:image:alt" content="Bhagavad Gita App Icon">
 
   <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bhagavad Gita">
@@ -54,30 +55,31 @@
   <link rel="manifest" href="manifest.json">
 
   <!-- Theme Color -->
-  <meta name="theme-color" content="#ff9933">
-  <meta name="msapplication-TileColor" content="#ff9933">
+  <meta name="theme-color" content="#FF9933">
+  <meta name="msapplication-TileColor" content="#FF9933">
   <meta name="msapplication-TileImage" content="icons/Icon-192.png">
 
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://bhagavad-gita-india.web.app/">
+  <!-- Dynamic Canonical URL (prevents SPA sub-routes from canonicalizing to /) -->
+  <script>
+    (function () {
+      var url = window.location.origin + window.location.pathname;
+      var canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.href = url;
+      document.head.appendChild(canonical);
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute('content', url);
+    })();
+  </script>
 
-  <!-- Alternate language versions -->
-  <link rel="alternate" hreflang="hi" href="https://bhagavad-gita-india.web.app/">
-  <link rel="alternate" hreflang="en" href="https://bhagavad-gita-india.web.app/">
-  <link rel="alternate" hreflang="sa" href="https://bhagavad-gita-india.web.app/">
-  <link rel="alternate" hreflang="x-default" href="https://bhagavad-gita-india.web.app/">
-
-  <!-- Preconnect for Performance -->
+  <!-- Preconnect & DNS Prefetch -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="preconnect" href="https://www.googletagmanager.com">
-
-  <!-- DNS Prefetch -->
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-  <link rel="author" href="/humans.txt" />
-
+  <link rel="author" href="/humans.txt">
 
   <!-- Structured Data / JSON-LD -->
   <script type="application/ld+json">
@@ -96,17 +98,13 @@
         "priceCurrency": "USD"
       },
       "author": {
-        "@type": "Organization",
-        "name": "Voltvave Innovations",
-        "url": "https://voltvave.com"
+        "@type": "Person",
+        "name": "Ravi Kovind",
+        "url": "https://github.com/ravikovind"
       },
       "publisher": {
-        "@type": "Organization",
-        "name": "Voltvave Innovations",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://bhagavad-gita-india.web.app/icons/Icon-512.png"
-        }
+        "@type": "Person",
+        "name": "Ravi Kovind"
       },
       "inLanguage": ["hi", "en", "sa"],
       "about": {
@@ -114,80 +112,26 @@
         "name": "Bhagavad Gita",
         "description": "Hindu scripture containing a conversation between Pandava prince Arjuna and his guide Krishna on various philosophical topics"
       },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.8",
-        "ratingCount": "1000",
-        "bestRating": "5",
-        "worstRating": "1"
-      },
       "featureList": [
         "All 18 chapters of Bhagavad Gita",
-        "700+ verses with translations",
+        "701 verses with translations",
         "Sanskrit, Hindi, and English",
-        "Audio pronunciation",
-        "Offline reading support",
-        "Search functionality",
-        "Bookmarking capability"
+        "Local-first Gita AI",
+        "Offline reading support"
       ]
     }
   </script>
 
-  <!-- BreadcrumbList Schema -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [{
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://bhagavad-gita-india.web.app/"
-      }]
-    }
-  </script>
-
-  <!-- Book Schema -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Book",
-      "name": "Bhagavad Gita",
-      "alternateName": "श्रीमद् भगवद् गीता",
-      "author": {
-        "@type": "Person",
-        "name": "Ved Vyasa"
-      },
-      "description": "The Bhagavad Gita is a 700-verse Hindu scripture that is part of the epic Mahabharata, containing a conversation between Prince Arjuna and Lord Krishna.",
-      "inLanguage": ["sa", "hi", "en"],
-      "numberOfPages": "18",
-      "bookFormat": "https://schema.org/EBook",
-      "genre": ["Religious", "Philosophy", "Spirituality"],
-      "datePublished": "-300"
-    }
-  </script>
-
-  <!-- Microsoft Clarity (Optional) -->
-  <script type="text/javascript">
-    (function (c, l, a, r, i, t, y) {
-      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
-      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-    })(window, document, "clarity", "script", "YOUR_CLARITY_ID");
-  </script>
-
-  
-  
   <style id="splash-screen-style">
     html {
-      height: 100%
+      height: 100%;
     }
 
     body {
       margin: 0;
       min-height: 100%;
       background-color: #FF9933;
-          background-size: 100% 100%;
+      font-family: system-ui, -apple-system, sans-serif;
     }
 
     .center {
@@ -195,51 +139,25 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      -ms-transform: translate(-50%, -50%);
       transform: translate(-50%, -50%);
+      text-align: center;
+      color: #492500;
     }
 
-    .contain {
-      display:block;
-      width:100%; height:100%;
-      object-fit: contain;
+    .loader-spinner {
+      width: 28px;
+      height: 28px;
+      margin: 16px auto 0;
+      border: 3px solid rgba(73, 37, 0, 0.25);
+      border-top-color: #492500;
+      border-radius: 50%;
+      animation: gita-spin 0.85s linear infinite;
     }
 
-    .stretch {
-      display:block;
-      width:100%; height:100%;
-    }
-
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
-    }
-
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
-    }
-
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-    }
-
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      body {
-        background-color: #FF9933;
-          }
+    @keyframes gita-spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
   </style>
   <script id="splash-screen-script">
@@ -250,18 +168,43 @@
     }
   </script>
 </head>
-
 <body>
+  <div id="splash" class="center">
+    <img src="icons/Icon-192.png" alt="Bhagavad Gita" width="96" height="96" style="border-radius: 8px;">
+    <div style="margin-top: 12px; font-size: 20px; font-weight: 700;">श्रीमद् भगवद् गीता</div>
+    <div class="loader-spinner" aria-label="Loading"></div>
+  </div>
+
   <script src="flutter_bootstrap.js" async=""></script>
 
-  <!-- Noscript fallback -->
+  <!-- Noscript & semantic crawler fallback -->
   <noscript>
-    <div style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
-      <h1>श्रीमद् भगवद् गीता</h1>
-      <p>This application requires JavaScript to run. Please enable JavaScript in your browser.</p>
-      <p>Read the sacred teachings of Lord Krishna and explore all 18 chapters of the Bhagavad Gita.</p>
-    </div>
+    <main style="max-width: 720px; margin: 40px auto; padding: 20px; font-family: Arial, sans-serif;">
+      <h1>श्रीमद् भगवद् गीता | Srimad Bhagavad Gita</h1>
+      <p>Read all 18 chapters and 701 shlokas of the Srimad Bhagavad Gita in Sanskrit, Hindi, and English, or ask questions with Gita AI.</p>
+      <nav aria-label="Chapters">
+        <a href="/ask-gita">Gita AI</a> |
+        <a href="/chapter/1">Chapter 1</a> |
+        <a href="/chapter/2">Chapter 2</a> |
+        <a href="/chapter/3">Chapter 3</a> |
+        <a href="/chapter/4">Chapter 4</a> |
+        <a href="/chapter/5">Chapter 5</a> |
+        <a href="/chapter/6">Chapter 6</a> |
+        <a href="/chapter/7">Chapter 7</a> |
+        <a href="/chapter/8">Chapter 8</a> |
+        <a href="/chapter/9">Chapter 9</a> |
+        <a href="/chapter/10">Chapter 10</a> |
+        <a href="/chapter/11">Chapter 11</a> |
+        <a href="/chapter/12">Chapter 12</a> |
+        <a href="/chapter/13">Chapter 13</a> |
+        <a href="/chapter/14">Chapter 14</a> |
+        <a href="/chapter/15">Chapter 15</a> |
+        <a href="/chapter/16">Chapter 16</a> |
+        <a href="/chapter/17">Chapter 17</a> |
+        <a href="/chapter/18">Chapter 18</a> |
+        <a href="/download">Download App</a> |
+        <a href="/about-us">About Us</a>
+      </nav>
+    </main>
   </noscript>
-
-
 </body></html>

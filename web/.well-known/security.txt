@@ -1,4 +1,4 @@
-Contact: mailto:ravi@voltvave.com
+Contact: mailto:hey.ravikovind@gmail.com
 Preferred-Languages: en, hi
 Canonical: https://bhagavad-gita-india.web.app/.well-known/security.txt
 Policy: https://bhagavad-gita-india.web.app/settings

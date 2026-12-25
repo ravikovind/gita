@@ -91,7 +91,7 @@ const html = """
 </head>
 <body>
     <div class="container">
-        <p class="last-updated">Last updated: October 10, 2025</p>
+        <p class="last-updated">Last updated: December 26, 2026</p>
 
         <p>Welcome to Bhagavad Gita: Hindi & English. By accessing or using our Service, you agree to be bound by these Terms and Conditions. Please read them carefully.</p>
 
@@ -106,6 +106,8 @@ const html = """
             <li>Translation and commentary</li>
             <li>Search and bookmark functionality</li>
             <li>Reading preferences and customization options</li>
+            <li><strong>Gita AI:</strong> Conversational Q&amp;A powered by local Retrieval-Augmented Generation (RAG) and optional on-device AI models</li>
+            <li><strong>Voice &amp; Audio:</strong> Native speech-to-text input and text-to-speech playback for verses and AI responses</li>
         </ul>
 
         <h2>User Responsibilities</h2>
@@ -113,15 +115,14 @@ const html = """
         <ul>
             <li>Use the application for lawful and educational purposes only</li>
             <li>Respect the sacred nature of the content provided</li>
-            <li>Not attempt to modify, reverse engineer, or create derivative works from the application</li>
             <li>Not use the Service in any way that could damage, disable, or impair the application</li>
             <li>Not attempt to gain unauthorized access to any part of the Service</li>
         </ul>
 
-        <h2>Intellectual Property Rights</h2>
-        <p>The Bhagavad Gita text itself is a sacred scripture in the public domain. However, the application design, code, user interface, and specific translations or commentaries may be protected by copyright and other intellectual property laws.</p>
-        
-        <p>The app design and code are the property of the developers. You may not copy, modify, distribute, sell, or lease any part of our application or software without express permission.</p>
+        <h2>Open Source &amp; Intellectual Property Rights</h2>
+        <p>The Bhagavad Gita text itself is a sacred scripture in the public domain. This application is an <strong>open-source project</strong> licensed under the <strong>MIT License</strong>, with source code available at <a href="https://github.com/ravikovind/gita" target="_blank">github.com/ravikovind/gita</a>.</p>
+
+        <p>You are free to view, fork, modify, and contribute to the source code in accordance with the terms of the MIT License.</p>
 
         <h3>Content Attribution</h3>
         <p>The Bhagavad Gita content in this application is provided through Pt. Prashant Tripathi's Bhagavad Gita API. We are grateful for this valuable resource.</p>
@@ -133,6 +134,14 @@ const html = """
             <li>The availability or uninterrupted access to the Service</li>
             <li>The correction of defects or errors</li>
             <li>The suitability of the Service for your particular needs</li>
+        </ul>
+
+        <h2>AI-Generated Content Disclaimer</h2>
+        <p>Gita AI responses are generated locally using Retrieval-Augmented Generation (RAG) and optional on-device language models for educational and reflective purposes only.</p>
+        <ul>
+            <li>On-device AI models may occasionally produce inaccurate, incomplete, or paraphrased interpretations. Always verify teachings against the cited Sanskrit, Hindi, and English verses in the Application.</li>
+            <li>AI responses do not constitute professional, medical, legal, or formal religious counsel.</li>
+            <li>Downloading optional on-device AI models requires sufficient device storage and internet data; downloaded models are subject to their respective open-source model licenses.</li>
         </ul>
 
         <h2>Limitation of Liability</h2>
@@ -168,7 +177,7 @@ const html = """
         <h2>Contact Information</h2>
         <p>If you have any questions about these Terms and Conditions, please contact us:</p>
         <ul>
-            <li>By email: <a href="mailto:joiamore.help@gmail.com">joiamore.help@gmail.com</a></li>
+            <li>By email: <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a></li>
         </ul>
 
         <h2>Acknowledgment</h2>

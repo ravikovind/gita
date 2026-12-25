@@ -14,6 +14,14 @@ doc/api/
 # dotenv environment variables file
 .env*
 
+# Local secrets, keystores, and service accounts (never commit)
+secrets/
+*.jks
+*.keystore
+android/key.properties
+*-firebase-adminsdk-*.json
+service-account*.json
+
 # Avoid committing generated Javascript files:
 *.dart.js
 *.info.json      # Produced by the --dump-info flag.
