@@ -99,6 +99,17 @@ function main() {
     process.exit(1);
   }
 
+  const requiredFiles = ['chapters.json', 'shlokas.json', 'commentary.json'];
+  const missing = requiredFiles.filter(
+    (f) => !fs.existsSync(path.join(GITA_DIR, f))
+  );
+  if (missing.length > 0) {
+    console.log(
+      `Skipping SEO pre-rendering: missing ${missing.join(', ')} in ${GITA_DIR}`
+    );
+    return;
+  }
+
   const templateHtml = fs.readFileSync(INDEX_PATH, 'utf8');
   const chapters = JSON.parse(
     fs.readFileSync(path.join(GITA_DIR, 'chapters.json'), 'utf8')
