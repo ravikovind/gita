@@ -6,6 +6,7 @@ import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/core/utils/responsive.dart';
 import 'package:gita/data/models/shloka.dart';
 import 'package:gita/gita/gita_bloc.dart';
+import 'package:gita/l10n/app_localizations.dart';
 import 'package:gita/widgets/not_found.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -47,9 +48,6 @@ class ShlokaPage extends StatelessWidget {
         title: Text(
           shloka.metaOf(locale),
           maxLines: 2,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
         ),
         actions: [
           Checkbox.adaptive(
@@ -86,24 +84,40 @@ class ShlokaPage extends StatelessWidget {
             onPressed: () async {
               final url =
                   'https://shrimadbhagavadgita.web.app/chapter/$number/verse/$verse';
+              final title = shloka.metaOf(locale);
+              final sanskrit = (shloka.shlok ?? '').trim();
+              final translation = (locale.languageCode == 'hi'
+                      ? (shloka.htsrsd ?? shloka.htstma ?? shloka.etsga ?? '')
+                      : (shloka.etsga ??
+                          shloka.etssa ??
+                          shloka.englishmeaning ??
+                          ''))
+                  .trim();
+              final shareText = [
+                title,
+                if (sanskrit.isNotEmpty) '',
+                if (sanskrit.isNotEmpty) sanskrit,
+                if (translation.isNotEmpty) '',
+                if (translation.isNotEmpty) translation,
+                '',
+                url,
+              ].join('\n');
+
               if (kIsWeb) {
-                await Clipboard.setData(ClipboardData(text: url)).then(
-                  (value) {
-                    if (!context.mounted) return null;
-                    return ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Copied to clipboard/क्लिपबोर्ड पर कॉपी किया गया',
-                        ),
-                      ),
-                    );
-                  },
+                await Clipboard.setData(ClipboardData(text: shareText));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context)?.askGitaCopied ?? 'Copied',
+                    ),
+                  ),
                 );
                 return;
               }
-              final params =
-                  ShareParams(text: url, subject: shloka.metaOf(locale));
-              await SharePlus.instance.share(params);
+              await SharePlus.instance.share(
+                ShareParams(text: shareText, subject: title),
+              );
             },
           ),
         ],

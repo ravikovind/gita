@@ -45,9 +45,6 @@ class ChapterPage extends StatelessWidget {
         title: Text(
           "${AppLocalizations.of(context)?.chapter(number) ?? "अध्याय [Chapter] ${chapter.chapterNumber}"}: ${chapter.title(locale)}",
           maxLines: 2,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
         ),
         actions: [
           Checkbox.adaptive(
@@ -73,26 +70,38 @@ class ChapterPage extends StatelessWidget {
           IconButton(
             onPressed: () async {
               final url = 'https://shrimadbhagavadgita.web.app/chapter/$number';
+              final subject =
+                  '${AppLocalizations.of(context)?.chapter(number) ?? "Chapter $number"}: ${chapter.title(locale)}';
+              final meaning = chapter.meaning?.meaning(locale) ?? '';
+              final summary = (chapter.summary?.meaning(locale) ?? '').trim();
+              final excerpt = summary.length > 220
+                  ? '${summary.substring(0, 220)}...'
+                  : summary;
+              final shareText = [
+                subject,
+                if (meaning.isNotEmpty) meaning,
+                if (excerpt.isNotEmpty) '',
+                if (excerpt.isNotEmpty) excerpt,
+                '',
+                url,
+              ].join('\n');
+
               if (kIsWeb) {
-                await Clipboard.setData(ClipboardData(text: url)).then(
-                  (value) {
-                    if (!context.mounted) return null;
-                    return ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Copied to clipboard/क्लिपबोर्ड पर कॉपी किया गया',
-                        ),
-                      ),
-                    );
-                  },
+                await Clipboard.setData(ClipboardData(text: shareText));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context)?.askGitaCopied ?? 'Copied',
+                    ),
+                  ),
                 );
                 return;
               }
 
-              final subject =
-                  "${AppLocalizations.of(context)?.chapter(number) ?? "अध्याय [Chapter] ${chapter.chapterNumber}"}: ${chapter.title(locale)}";
-              final params = ShareParams(text: url, subject: subject);
-              await SharePlus.instance.share(params);
+              await SharePlus.instance.share(
+                ShareParams(text: shareText, subject: subject),
+              );
             },
             icon: const Icon(LucideIcons.share),
           ),

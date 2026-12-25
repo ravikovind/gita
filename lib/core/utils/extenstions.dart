@@ -19,7 +19,7 @@ extension ChapterExtension on Chapter {
       case 'hi':
         return name?.toString() ?? '';
       default:
-        return '${transliteration?.toString() ?? ''}\n[${translation?.toString() ?? ''}]';
+        return transliteration?.toString() ?? '';
     }
   }
 }

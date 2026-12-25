@@ -101,8 +101,9 @@ const darkColorScheme = ColorScheme(
 
 class MaterialTheme {
   final TextTheme textTheme;
+  final String? fontFamily;
 
-  const MaterialTheme(this.textTheme);
+  const MaterialTheme(this.textTheme, {this.fontFamily});
 
   static ColorScheme lightScheme() => lightColorScheme;
   ThemeData light([TextSizeMode textSizeMode = TextSizeMode.normal]) =>
@@ -128,37 +129,28 @@ class MaterialTheme {
 
   /// Apply font scaling to TextTheme
   TextTheme _scaleTextTheme(TextTheme base, double scale) {
+    TextStyle scaleStyle(TextStyle? style, double defaultSize) =>
+        (style ?? const TextStyle()).copyWith(
+          fontFamily: style?.fontFamily ?? fontFamily,
+          fontSize: (style?.fontSize ?? defaultSize) * scale,
+        );
+
     return TextTheme(
-      displayLarge: base.displayLarge
-          ?.copyWith(fontSize: (base.displayLarge?.fontSize ?? 57) * scale),
-      displayMedium: base.displayMedium
-          ?.copyWith(fontSize: (base.displayMedium?.fontSize ?? 45) * scale),
-      displaySmall: base.displaySmall
-          ?.copyWith(fontSize: (base.displaySmall?.fontSize ?? 36) * scale),
-      headlineLarge: base.headlineLarge
-          ?.copyWith(fontSize: (base.headlineLarge?.fontSize ?? 32) * scale),
-      headlineMedium: base.headlineMedium
-          ?.copyWith(fontSize: (base.headlineMedium?.fontSize ?? 28) * scale),
-      headlineSmall: base.headlineSmall
-          ?.copyWith(fontSize: (base.headlineSmall?.fontSize ?? 24) * scale),
-      titleLarge: base.titleLarge
-          ?.copyWith(fontSize: (base.titleLarge?.fontSize ?? 22) * scale),
-      titleMedium: base.titleMedium
-          ?.copyWith(fontSize: (base.titleMedium?.fontSize ?? 16) * scale),
-      titleSmall: base.titleSmall
-          ?.copyWith(fontSize: (base.titleSmall?.fontSize ?? 14) * scale),
-      bodyLarge: base.bodyLarge
-          ?.copyWith(fontSize: (base.bodyLarge?.fontSize ?? 16) * scale),
-      bodyMedium: base.bodyMedium
-          ?.copyWith(fontSize: (base.bodyMedium?.fontSize ?? 14) * scale),
-      bodySmall: base.bodySmall
-          ?.copyWith(fontSize: (base.bodySmall?.fontSize ?? 12) * scale),
-      labelLarge: base.labelLarge
-          ?.copyWith(fontSize: (base.labelLarge?.fontSize ?? 14) * scale),
-      labelMedium: base.labelMedium
-          ?.copyWith(fontSize: (base.labelMedium?.fontSize ?? 12) * scale),
-      labelSmall: base.labelSmall
-          ?.copyWith(fontSize: (base.labelSmall?.fontSize ?? 11) * scale),
+      displayLarge: scaleStyle(base.displayLarge, 57),
+      displayMedium: scaleStyle(base.displayMedium, 45),
+      displaySmall: scaleStyle(base.displaySmall, 36),
+      headlineLarge: scaleStyle(base.headlineLarge, 32),
+      headlineMedium: scaleStyle(base.headlineMedium, 28),
+      headlineSmall: scaleStyle(base.headlineSmall, 24),
+      titleLarge: scaleStyle(base.titleLarge, 22),
+      titleMedium: scaleStyle(base.titleMedium, 16),
+      titleSmall: scaleStyle(base.titleSmall, 14),
+      bodyLarge: scaleStyle(base.bodyLarge, 16),
+      bodyMedium: scaleStyle(base.bodyMedium, 14),
+      bodySmall: scaleStyle(base.bodySmall, 12),
+      labelLarge: scaleStyle(base.labelLarge, 14),
+      labelMedium: scaleStyle(base.labelMedium, 12),
+      labelSmall: scaleStyle(base.labelSmall, 11),
     );
   }
 
@@ -169,6 +161,7 @@ class MaterialTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       brightness: colorScheme.brightness,
       colorScheme: colorScheme,
       textTheme: scaledTextTheme.apply(
@@ -178,12 +171,9 @@ class MaterialTheme {
       scaffoldBackgroundColor: colorScheme.surface,
       canvasColor: colorScheme.surface,
       appBarTheme: AppBarTheme(
+        centerTitle: false,
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
-        titleTextStyle: scaledTextTheme.headlineLarge?.copyWith(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.bold,
-        ),
         actionsIconTheme: IconThemeData(
           color: colorScheme.onSurface,
         ),
@@ -232,7 +222,7 @@ class MaterialTheme {
           ),
           shape: WidgetStateProperty.all<OutlinedBorder>(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
         ),
@@ -253,7 +243,7 @@ class MaterialTheme {
           ),
           shape: WidgetStateProperty.all<OutlinedBorder>(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.0),
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
           side: WidgetStateProperty.all<BorderSide>(
@@ -268,7 +258,7 @@ class MaterialTheme {
         elevation: WidgetStateProperty.all<double?>(0.0),
         shape: WidgetStateProperty.all<OutlinedBorder>(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +15,7 @@ import 'package:gita/rag/services/rag_prompt_builder.dart';
 import 'package:gita/rag/services/voice_input_service.dart';
 import 'package:gita/rag/services/voice_output_service.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 class AskGitaPage extends StatefulWidget {
   const AskGitaPage({super.key});
@@ -78,7 +80,7 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          0,
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOut,
         );
@@ -181,40 +183,81 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _showSessionsSheet(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: BlocBuilder<RagBloc, RagState>(
+          builder: (ctx, state) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(LucideIcons.square_pen),
+                title: const Text('New Conversation'),
+                onTap: () {
+                  ctx.read<RagBloc>().add(const NewRagSession());
+                  Navigator.pop(sheetCtx);
+                },
+              ),
+              if (state.sessions.isNotEmpty) const Divider(height: 1),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: state.sessions.length,
+                  itemBuilder: (itemCtx, idx) {
+                    final session = state.sessions[idx];
+                    final isActive = session.id == state.activeSessionId;
+                    return ListTile(
+                      leading: Icon(
+                        LucideIcons.message_square,
+                        color: isActive
+                            ? Theme.of(context).colorScheme.primary
+                            : null,
+                      ),
+                      title: Text(
+                        session.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        '${session.messages.length} messages',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      selected: isActive,
+                      trailing: IconButton(
+                        icon: const Icon(LucideIcons.trash, size: 16),
+                        onPressed: () => ctx
+                            .read<RagBloc>()
+                            .add(DeleteRagSession(session.id)),
+                      ),
+                      onTap: () {
+                        ctx.read<RagBloc>().add(SelectRagSession(session.id));
+                        Navigator.pop(sheetCtx);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode;
     final isHindi = lang == 'hi';
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<GitaBloc, GitaState>(
-          listenWhen: (prev, curr) =>
-              prev.chapters.isEmpty && curr.chapters.isNotEmpty,
-          listener: (context, gitaState) {
-            context.read<RagBloc>().add(IndexGita(gitaState.chapters));
-          },
-        ),
-        BlocListener<RagBloc, RagState>(
-          listenWhen: (prev, curr) =>
-              curr.isGenerating && prev.messages != curr.messages,
-          listener: (context, state) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!_scrollController.hasClients) return;
-              final pos = _scrollController.position;
-              if (pos.pixels >= pos.maxScrollExtent - 140) {
-                _scrollController.jumpTo(pos.maxScrollExtent);
-              }
-            });
-          },
-        ),
-      ],
+    return BlocListener<GitaBloc, GitaState>(
+      listenWhen: (prev, curr) =>
+          prev.chapters.isEmpty && curr.chapters.isNotEmpty,
+      listener: (context, gitaState) {
+        context.read<RagBloc>().add(IndexGita(gitaState.chapters));
+      },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            AppLocalizations.of(context)?.askGita ??
-                (isHindi ? 'गीता से पूछें' : 'Ask Gita'),
-          ),
           actions: [
             BlocBuilder<RagBloc, RagState>(
               builder: (context, state) => Padding(
@@ -227,11 +270,15 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
               ),
             ),
             IconButton(
-              tooltip: AppLocalizations.of(context)?.askGitaClear ??
-                  (isHindi ? 'चैट साफ़ करें' : 'Clear chat'),
+              tooltip: 'New chat',
               onPressed: () =>
-                  context.read<RagBloc>().add(const ClearRagChat()),
-              icon: const Icon(LucideIcons.trash),
+                  context.read<RagBloc>().add(const NewRagSession()),
+              icon: const Icon(LucideIcons.square_pen),
+            ),
+            IconButton(
+              tooltip: 'Conversations',
+              onPressed: () => _showSessionsSheet(context),
+              icon: const Icon(LucideIcons.clock),
             ),
           ],
         ),
@@ -246,6 +293,12 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
               children: [
                 Expanded(
                   child: BlocBuilder<RagBloc, RagState>(
+                    buildWhen: (prev, curr) =>
+                        prev.messages != curr.messages ||
+                        prev.isIndexing != curr.isIndexing ||
+                        prev.isIndexed != curr.isIndexed ||
+                        prev.isGenerating != curr.isGenerating ||
+                        prev.engineName != curr.engineName,
                     builder: (context, state) {
                       if (state.isIndexing && !state.isIndexed) {
                         return const Center(
@@ -260,19 +313,23 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
                       }
                       return ListView.builder(
                         controller: _scrollController,
+                        reverse: true,
                         padding: EdgeInsets.symmetric(
                           horizontal: compact(context) ? 12 : 24,
                           vertical: 16,
                         ),
                         itemCount: state.messages.length,
-                        itemBuilder: (context, index) => _MessageBubble(
-                          message: state.messages[index],
-                          engineName: state.engineName,
-                          voiceOutput: _voiceOutput,
-                          isStreaming:
-                              state.isGenerating &&
-                              index == state.messages.length - 1,
-                        ),
+                        itemBuilder: (context, index) {
+                          final msgIndex = state.messages.length - 1 - index;
+                          return _MessageBubble(
+                            message: state.messages[msgIndex],
+                            engineName: state.engineName,
+                            voiceOutput: _voiceOutput,
+                            isStreaming:
+                                state.isGenerating &&
+                                msgIndex == state.messages.length - 1,
+                          );
+                        },
                       );
                     },
                   ),
@@ -303,7 +360,7 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
                                 color: Theme.of(context)
                                     .colorScheme
                                     .primaryContainer,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
                                 children: [
@@ -361,7 +418,7 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
                                                 ?.askGitaHint ??
                                             'Ask a question or enter a verse (e.g. 2.47)...'),
                                     border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(24),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 16,
@@ -562,7 +619,7 @@ class _MessageBubble extends StatelessWidget {
           color: isUser
               ? colors.primaryContainer
               : colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -576,25 +633,56 @@ class _MessageBubble extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            if (!isUser && isStreaming && message.text.isEmpty) ...[
-              const LinearProgressIndicator(),
-            ] else if (message.text.isNotEmpty)
-              SelectableText.rich(
-                TextSpan(
-                  text: message.text,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: isUser
-                            ? colors.onPrimaryContainer
-                            : colors.onSurface,
+            if (!isUser && isStreaming)
+              BlocSelector<RagBloc, RagState, String>(
+                selector: (s) => s.streamingText,
+                builder: (context, liveText) {
+                  if (liveText.isEmpty) {
+                    final l10n = AppLocalizations.of(context);
+                    final label = message.citations.isEmpty
+                        ? (l10n?.askGitaSearching ?? 'Searching 701 shlokas...')
+                        : (l10n?.askGitaThinking(engineName) ??
+                            'Contemplating...');
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                          _BlinkingCursor(color: colors.primary),
+                        ],
                       ),
-                  children: [
-                    if (!isUser && isStreaming)
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: _BlinkingCursor(color: colors.primary),
-                      ),
-                  ],
-                ),
+                    );
+                  }
+                  return SelectableText.rich(
+                    TextSpan(
+                      text: liveText,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurface,
+                          ),
+                      children: [
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: _BlinkingCursor(color: colors.primary),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              )
+            else if (message.text.isNotEmpty)
+              SelectableText(
+                message.text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color:
+                          isUser ? colors.onPrimaryContainer : colors.onSurface,
+                    ),
               ),
             if (!isUser &&
                 ((!isStreaming && message.text.isNotEmpty) ||
@@ -752,6 +840,48 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                   color: colors.onSurfaceVariant,
                 ),
               ),
+              IconButton(
+                tooltip: 'Share',
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: 32,
+                  minHeight: 32,
+                ),
+                onPressed: () async {
+                  final refs = citations.map((c) => c.citation).join(', ');
+                  final shareText = [
+                    widget.message.text.trim(),
+                    if (refs.isNotEmpty) '',
+                    if (refs.isNotEmpty) 'References: $refs',
+                    '',
+                    'https://shrimadbhagavadgita.web.app',
+                  ].join('\n');
+                  if (kIsWeb) {
+                    await Clipboard.setData(ClipboardData(text: shareText));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(context)?.askGitaCopied ??
+                                'Copied',
+                          ),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    }
+                    return;
+                  }
+                  await SharePlus.instance.share(
+                    ShareParams(text: shareText, subject: 'Gita AI'),
+                  );
+                },
+                icon: Icon(
+                  LucideIcons.share,
+                  size: 15,
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
             ],
           ],
         ),
@@ -772,9 +902,9 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
               padding: const EdgeInsets.only(bottom: 4),
               child: Material(
                 color: colors.surface,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                   onTap: () => context.pushNamed(
                     kVerseRoute,
                     pathParameters: {
@@ -930,7 +1060,7 @@ class _ReasoningTrace extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: colors.surface.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Column(

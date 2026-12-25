@@ -113,7 +113,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get contribute => 'योगदान दें';
 
   @override
-  String get askGita => 'गीता से पूछें';
+  String get askGita => 'गीता AI';
 
   @override
   String get askGitaClear => 'चैट साफ़ करें';
@@ -205,11 +205,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String askGitaThinking(String engine) {
-    return '$engine सोच रहा है...';
+    return 'चिंतन कर रहे हैं...';
   }
 
   @override
   String askGitaStreaming(String engine) {
-    return '$engine उत्तर लिख रहा है...';
+    return 'उत्तर लिख रहे हैं...';
   }
 }

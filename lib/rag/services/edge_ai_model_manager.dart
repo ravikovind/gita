@@ -137,7 +137,7 @@ class EdgeAiModelPreset {
   );
 
   static const List<EdgeAiModelPreset> presets = <EdgeAiModelPreset>[
-    gemma3LiteRt,
+    gemma3,
     gemma4E2bLiteRt,
     smolLm2Mini,
     llama32,

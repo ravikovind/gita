@@ -13,6 +13,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         leading: Container(
@@ -21,27 +22,12 @@ class HomePage extends StatelessWidget {
             image: AssetImage("gita/logo.png"),
           ),
         ),
-        centerTitle: true,
         title: Text(
           AppLocalizations.of(context)?.app ?? 'श्रीमद् भगवद् गीता',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primaryContainer,
-              ),
         ),
         actions: [
-          IconButton.outlined(
-            tooltip: 'Ask Gita',
-            onPressed: () => context.pushNamed(
-              kAskGitaRoute,
-            ),
-            icon: const Icon(
-              LucideIcons.sparkles,
-            ),
-          ),
-          const SizedBox(width: 8),
           IconButton.outlined(
             onPressed: () => context.pushNamed(
               kSettingsRoute,
@@ -52,8 +38,12 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
+      floatingActionButton: FloatingActionButton.extended(
+        tooltip: AppLocalizations.of(context)?.askGita ?? 'Gita AI',
+        onPressed: () => context.pushNamed(kAskGitaRoute),
+        icon: const Icon(LucideIcons.sparkles),
+        label: Text(AppLocalizations.of(context)?.askGita ?? 'Gita AI'),
+      ),
       body: BlocBuilder<GitaBloc, GitaState>(
         builder: (context, state) {
           if (state.busy) {
@@ -63,7 +53,7 @@ class HomePage extends StatelessWidget {
                     'हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे\nहरे राम हरे राम\nराम राम हरे हरे॥',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primaryContainer,
+                      color: colors.primaryContainer,
                     ),
               ),
             );
@@ -72,12 +62,16 @@ class HomePage extends StatelessWidget {
           final completed = state.completed;
           return ListView.builder(
             shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 88),
             physics: const BouncingScrollPhysics(),
             itemCount: chapters.length,
             itemBuilder: (context, index) {
               final chapter = chapters[index];
               final number = chapter.chapterNumber ?? 0;
               final done = completed.keys.contains(number);
+              final chapterLabel =
+                  AppLocalizations.of(context)?.chapter(number) ??
+                      'Chapter $number';
               return ExpansionTile(
                 initiallyExpanded: true,
                 title: RichText(
@@ -99,7 +93,7 @@ class HomePage extends StatelessWidget {
                 subtitle: Text(
                   chapter.meaning?.meaning(locale) ?? '',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
+                        color: colors.outline,
                         fontWeight: FontWeight.bold,
                       ),
                 ),
@@ -112,13 +106,42 @@ class HomePage extends StatelessWidget {
                 childrenPadding: const EdgeInsets.all(16),
                 children: [
                   ListTile(
-                    title: Text(
-                      '${AppLocalizations.of(context)?.chapter(number)}:\n${chapter.title(locale)}',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                            wordSpacing: 2,
+                    title: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
                           ),
+                          decoration: BoxDecoration(
+                            color:
+                                colors.primaryContainer.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            chapterLabel,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.onPrimaryContainer,
+                                ),
+                          ),
+                        ),
+                        Text(
+                          chapter.title(locale),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 2,
+                                    wordSpacing: 2,
+                                  ),
+                        ),
+                      ],
                     ),
                   ),
 
@@ -138,7 +161,7 @@ class HomePage extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 48),
                       side: BorderSide(
-                        color: Theme.of(context).colorScheme.primary,
+                        color: colors.primary,
                         width: 2,
                       ),
                       textStyle:
@@ -150,12 +173,12 @@ class HomePage extends StatelessWidget {
                       AppLocalizations.of(context)?.read ?? 'Read',
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: colors.primary,
                           ),
                     ),
-                    icon:  Icon(
+                    icon: Icon(
                       LucideIcons.book,
-                      color: Theme.of(context).colorScheme.primary,
+                      color: colors.primary,
                     ),
                     onPressed: () => context.pushNamed(
                       kChapterRoute,
@@ -173,15 +196,3 @@ class HomePage extends StatelessWidget {
     );
   }
 }
-
-/**
-compact | wearable | AppBar | FAB
-----------------------------------
-false   | false    | true   | false
-false   | true     | false  | true
-true    | false    | true   | false
-true    | true     | true   | false
-
-appBar: compact == false && wearable == false? AppBar() : null,
-floatingActionButton: wearable == true? FloatingActionButton() : null,
- */

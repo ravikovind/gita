@@ -59,11 +59,11 @@ class RagPromptBuilder {
     RagAnswerStyle style = RagAnswerStyle.concise,
   }) {
     final styleInstruction = switch (style) {
-      RagAnswerStyle.concise => 'Length: 3-4 clear sentences.',
+      RagAnswerStyle.concise => 'Length: 4-6 clear sentences.',
       RagAnswerStyle.simple =>
         'Style: Warm, beginner-friendly explanation with one practical takeaway.',
       RagAnswerStyle.detailed =>
-        'Style: Thoughtful explanation connecting the relevant teachings in 5-7 sentences.',
+        'Style: Thoughtful explanation connecting the relevant teachings in 5-8 sentences.',
     };
 
     final buffer = StringBuffer();

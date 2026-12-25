@@ -33,6 +33,28 @@ class ClearRagChat extends RagEvent {
   const ClearRagChat();
 }
 
+class NewRagSession extends RagEvent {
+  const NewRagSession();
+}
+
+class SelectRagSession extends RagEvent {
+  const SelectRagSession(this.sessionId);
+
+  final String sessionId;
+
+  @override
+  List<Object?> get props => [sessionId];
+}
+
+class DeleteRagSession extends RagEvent {
+  const DeleteRagSession(this.sessionId);
+
+  final String sessionId;
+
+  @override
+  List<Object?> get props => [sessionId];
+}
+
 class SetLlmEngine extends RagEvent {
   const SetLlmEngine(
     this.engine, {

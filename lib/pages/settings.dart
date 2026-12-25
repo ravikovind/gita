@@ -13,8 +13,6 @@ import 'package:gita/rag/bloc/rag_bloc.dart';
 import 'package:gita/rag/services/edge_ai_llm_engine.dart';
 import 'package:gita/rag/services/edge_ai_model_manager.dart';
 import 'package:gita/rag/services/llm_engine.dart';
-import 'package:gita/rag/services/voice_input_service.dart';
-import 'package:gita/rag/services/voice_output_service.dart';
 import 'package:gita/theme/theme_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -454,7 +452,8 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
                     LucideIcons.info,
@@ -462,10 +461,11 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
                     color: colors.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
-                  Expanded(
+                  Flexible(
                     child: Text(
                       l10n?.localAiDisclaimer ??
                           'On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.',
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -527,7 +527,7 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
                             ),
                             decoration: BoxDecoration(
                               color: colors.surface,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '${preset.approximateSize} • ${preset.recommendedRam}',
@@ -570,23 +570,38 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
                             Expanded(
                               child: isActive
                                   ? FilledButton.icon(
-                                      onPressed: () =>
-                                          context.read<RagBloc>().add(
+                                      onPressed: ragState.isLoadingModel
+                                          ? null
+                                          : () => context.read<RagBloc>().add(
                                                 SetLlmEngine(
                                                   const RetrievalOnlyEngine(),
                                                   useLocalLlm: false,
                                                   modelId: preset.id,
                                                 ),
                                               ),
-                                      icon: const Icon(
-                                        LucideIcons.check,
-                                        size: 16,
+                                      icon: ragState.isLoadingModel
+                                          ? const SizedBox(
+                                              width: 14,
+                                              height: 14,
+                                              child:
+                                                  CircularProgressIndicator.adaptive(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              LucideIcons.check,
+                                              size: 16,
+                                            ),
+                                      label: Text(
+                                        ragState.isLoadingModel
+                                            ? 'Loading model...'
+                                            : 'Active (Tap to Unload)',
                                       ),
-                                      label: const Text('Active (Tap to Unload)'),
                                     )
                                   : FilledButton.icon(
-                                      onPressed: () =>
-                                          context.read<RagBloc>().add(
+                                      onPressed: ragState.isLoadingModel
+                                          ? null
+                                          : () => context.read<RagBloc>().add(
                                                 SetLlmEngine(
                                                   EdgeAiLlmEngine(
                                                     modelLabel:
@@ -641,8 +656,6 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
                 style: TextStyle(color: colors.error),
               ),
             ],
-            const Divider(height: 20),
-            const _VoiceSettingsCard(),
           ],
         );
       },
@@ -650,154 +663,3 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
   }
 }
 
-class _VoiceSettingsCard extends StatefulWidget {
-  const _VoiceSettingsCard();
-
-  @override
-  State<_VoiceSettingsCard> createState() => _VoiceSettingsCardState();
-}
-
-class _VoiceSettingsCardState extends State<_VoiceSettingsCard> {
-  final VoiceInputService _stt = VoiceInputService();
-  final VoiceOutputService _tts = VoiceOutputService();
-  bool? _hasMicPermission;
-  List<Map<String, String>> _voices = const <Map<String, String>>[];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadVoiceState();
-  }
-
-  @override
-  void dispose() {
-    _stt.dispose();
-    _tts.dispose();
-    super.dispose();
-  }
-
-  Future<void> _loadVoiceState() async {
-    final perm = await _stt.ensureMicPermission();
-    final voices = await _tts.getVoices();
-    if (mounted) {
-      setState(() {
-        _hasMicPermission = perm;
-        _voices = voices;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final ragState = context.watch<RagBloc>().state;
-    final selectedVoiceName = ragState.selectedTtsVoice?['name'];
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      elevation: 0,
-      color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(LucideIcons.mic, size: 16),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n?.voiceSettingsTitle ?? 'Voice & Speech Settings',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                if (_hasMicPermission == false)
-                  TextButton(
-                    onPressed: () async {
-                      final ok = await _stt.ensureMicPermission();
-                      if (mounted) setState(() => _hasMicPermission = ok);
-                    },
-                    child: Text(l10n?.voiceGrantMic ?? 'Grant Mic'),
-                  )
-                else if (_hasMicPermission == true)
-                  Text(
-                    l10n?.voiceMicReady ?? 'Mic Ready',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.primary,
-                        ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            if (_voices.isNotEmpty)
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<String?>(
-                      initialValue: _voices.any(
-                        (v) => v['name'] == selectedVoiceName,
-                      )
-                          ? selectedVoiceName
-                          : null,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText:
-                            l10n?.voiceOutputLabel ?? 'Voice Output (TTS)',
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(
-                            l10n?.voiceSystemDefault ?? 'System Default',
-                          ),
-                        ),
-                        ..._voices.map(
-                          (v) => DropdownMenuItem<String?>(
-                            value: v['name'],
-                            child: Text(
-                              '${v['name']} (${v['locale']})',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ],
-                      onChanged: (name) {
-                        if (name == null) {
-                          context.read<RagBloc>().add(
-                                const SetVoiceSettings(clearTtsVoice: true),
-                              );
-                        } else {
-                          final voice = _voices.firstWhere(
-                            (v) => v['name'] == name,
-                          );
-                          context.read<RagBloc>().add(
-                                SetVoiceSettings(ttsVoice: voice),
-                              );
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filledTonal(
-                    tooltip: l10n?.voiceTest ?? 'Test voice',
-                    onPressed: () => _tts.toggleSpeak(
-                      'Namaste. Ask anything from the Bhagavad Gita.',
-                      preferredVoice: ragState.selectedTtsVoice,
-                    ),
-                    icon: const Icon(LucideIcons.volume_2, size: 18),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}

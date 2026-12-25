@@ -296,7 +296,7 @@ abstract class AppLocalizations {
   /// No description provided for @askGita.
   ///
   /// In en, this message translates to:
-  /// **'Ask Gita'**
+  /// **'Gita AI'**
   String get askGita;
 
   /// No description provided for @askGitaClear.
@@ -476,13 +476,13 @@ abstract class AppLocalizations {
   /// No description provided for @askGitaThinking.
   ///
   /// In en, this message translates to:
-  /// **'Thinking with {engine}...'**
+  /// **'Contemplating...'**
   String askGitaThinking(String engine);
 
   /// No description provided for @askGitaStreaming.
   ///
   /// In en, this message translates to:
-  /// **'Streaming from {engine}...'**
+  /// **'Writing...'**
   String askGitaStreaming(String engine);
 }
 

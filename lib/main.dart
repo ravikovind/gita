@@ -78,7 +78,9 @@ Future<void> main() async {
   return runApp(const MyApp());
 }
 
-final theme = MaterialTheme(GoogleFonts.muktaTextTheme());
+final theme = MaterialTheme(
+  GoogleFonts.muktaTextTheme(),
+);
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

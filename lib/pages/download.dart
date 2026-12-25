@@ -24,7 +24,7 @@ class DownloadPage extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              centerTitle: true,
+              centerTitle: false,
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -63,7 +63,7 @@ class DownloadPage extends StatelessWidget {
                         .primaryContainer
                         .withValues(alpha: 0.3),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.0),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
@@ -246,7 +246,7 @@ class DownloadPage extends StatelessWidget {
                     elevation: 0,
                     color: Theme.of(context).colorScheme.surfaceContainer,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.0),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
@@ -330,7 +330,7 @@ class _PlatformCard extends StatelessWidget {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
+        borderRadius: BorderRadius.circular(8),
         side: BorderSide(
           color: live
               ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
@@ -354,7 +354,7 @@ class _PlatformCard extends StatelessWidget {
                             .primaryContainer
                             .withValues(alpha: 0.5)
                         : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     icon,
@@ -398,7 +398,7 @@ class _PlatformCard extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.tertiaryContainer,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       'LIVE',

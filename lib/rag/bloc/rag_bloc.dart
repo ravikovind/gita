@@ -38,6 +38,9 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     on<IndexGita>(_onIndexGita);
     on<AskGita>(_onAskGita);
     on<ClearRagChat>(_onClearChat);
+    on<NewRagSession>(_onNewSession);
+    on<SelectRagSession>(_onSelectSession);
+    on<DeleteRagSession>(_onDeleteSession);
     on<SetLlmEngine>(_onSetLlmEngine);
     on<DownloadLocalModel>(_onDownloadLocalModel);
     on<CancelRagGeneration>(_onCancelGeneration);
@@ -47,6 +50,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
   }
 
   static const int _maxCacheEntries = 50;
+  static const int _maxSessions = 20;
 
   Bm25Retriever _retriever;
   final VectorRetriever _vector;
@@ -65,12 +69,35 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       await _tryLoadVectorAsset();
       _hybrid = HybridRetriever(bm25: _retriever, vector: _vector);
       await _restoreLocalLlmIfInstalled();
+      final hydratedSessions = state.sessions
+          .map(
+            (s) => s.copyWith(
+              messages: s.messages
+                  .map(
+                    (m) => m.citations.isEmpty && m.citationRefs.isNotEmpty
+                        ? m.copyWith(
+                            citations: _resolveCitations(m.citationRefs),
+                          )
+                        : m,
+                  )
+                  .toList(),
+            ),
+          )
+          .toList();
+      final active = state.activeSessionId == null
+          ? null
+          : hydratedSessions.cast<RagSession?>().firstWhere(
+                (s) => s?.id == state.activeSessionId,
+                orElse: () => null,
+              );
       emit(
         state.copyWith(
           isIndexed: _retriever.isIndexed,
           isIndexing: false,
           hasVectorIndex: _vector.isLoaded,
           engineName: _engine.name,
+          sessions: hydratedSessions,
+          messages: active?.messages ?? state.messages,
         ),
       );
     } on Exception catch (e) {
@@ -117,10 +144,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       question,
       fallback: event.languageCode,
     );
-    final isFollowUp = _isFollowUp(question);
-    final history = isFollowUp
-        ? _extractRecentHistory(state.messages, limit: 3)
-        : const <RagHistoryTurn>[];
+    final history = _extractRecentHistory(state.messages, limit: 3);
     final cacheKey = _cacheKey(
       engineName: _engine.name,
       languageCode: effectiveLang,
@@ -131,18 +155,27 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     final cached = state.answerCache[cacheKey];
     if (cached != null) {
       final citations = _resolveCitations(cached.refs);
+      final finalMessages = <RagMessage>[
+        ...updatedMessages,
+        RagMessage(
+          isUser: false,
+          text: cached.answer,
+          citations: citations,
+          citationRefs: cached.refs,
+          retrievalMs: cached.retrievalMs ?? 0,
+          generationMs: 0,
+        ),
+      ];
+      final saved = _upsertSession(
+        sessions: state.sessions,
+        activeId: state.activeSessionId,
+        messages: finalMessages,
+      );
       emit(
         state.copyWith(
-          messages: <RagMessage>[
-            ...updatedMessages,
-            RagMessage(
-              isUser: false,
-              text: cached.answer,
-              citations: citations,
-              retrievalMs: cached.retrievalMs ?? 0,
-              generationMs: 0,
-            ),
-          ],
+          messages: finalMessages,
+          sessions: saved.$1,
+          activeSessionId: saved.$2,
           error: null,
         ),
       );
@@ -159,6 +192,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     emit(
       state.copyWith(
         isGenerating: true,
+        streamingText: '',
         messages: List<RagMessage>.of(streamingMessages),
         error: null,
       ),
@@ -212,24 +246,19 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         ttftMs ??= genWatch.elapsedMilliseconds;
         tokenCount++;
         buffer.write(chunk);
-        streamingMessages[assistantIndex] = RagMessage(
-          isUser: false,
-          text: buffer.toString(),
-          citations: retrieved,
-          retrievalMs: retrievalMs,
-          generationMs: genWatch.elapsedMilliseconds,
-          ttftMs: ttftMs,
-          tokenCount: tokenCount,
-        );
-        emit(state.copyWith(messages: List<RagMessage>.of(streamingMessages)));
+        emit(state.copyWith(streamingText: buffer.toString()));
       }
       genWatch.stop();
       final generationMs = genWatch.elapsedMilliseconds;
 
+      final refs = retrieved
+          .map((r) => '${r.chapterNumber}.${r.shloka.verseNumber ?? 0}')
+          .toList(growable: false);
       streamingMessages[assistantIndex] = RagMessage(
         isUser: false,
         text: buffer.toString(),
         citations: retrieved,
+        citationRefs: refs,
         retrievalMs: retrievalMs,
         generationMs: generationMs,
         ttftMs: ttftMs,
@@ -241,18 +270,24 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         cacheKey,
         CachedRagEntry(
           answer: buffer.toString(),
-          refs: retrieved
-              .map((r) => '${r.chapterNumber}.${r.shloka.verseNumber ?? 0}')
-              .toList(growable: false),
+          refs: refs,
           retrievalMs: retrievalMs,
           generationMs: generationMs,
         ),
+      );
+      final saved = _upsertSession(
+        sessions: state.sessions,
+        activeId: state.activeSessionId,
+        messages: streamingMessages,
       );
 
       emit(
         state.copyWith(
           isGenerating: false,
+          streamingText: '',
           messages: List<RagMessage>.of(streamingMessages),
+          sessions: saved.$1,
+          activeSessionId: saved.$2,
           answerCache: nextCache,
         ),
       );
@@ -260,6 +295,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       emit(
         state.copyWith(
           isGenerating: false,
+          streamingText: '',
           error: e.toString(),
         ),
       );
@@ -291,15 +327,6 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       return 'en';
     }
     return fallback;
-  }
-
-  static bool _isFollowUp(String question) {
-    final lower = question.toLowerCase();
-    if (RegExp(r'\b(he|him|his|she|it|this|that|they|them|those|more|why|elaborate|continue)\b')
-        .hasMatch(lower)) {
-      return true;
-    }
-    return lower.split(RegExp(r'\s+')).length <= 2;
   }
 
   static List<RagHistoryTurn> _extractRecentHistory(
@@ -346,7 +373,94 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
   }
 
   FutureOr<void> _onClearChat(ClearRagChat event, Emitter<RagState> emit) {
-    emit(state.copyWith(messages: const <RagMessage>[], error: null));
+    emit(
+      state.copyWith(
+        messages: const <RagMessage>[],
+        clearActiveSession: true,
+        streamingText: '',
+        error: null,
+      ),
+    );
+  }
+
+  FutureOr<void> _onNewSession(NewRagSession event, Emitter<RagState> emit) {
+    if (state.isGenerating) return null;
+    emit(
+      state.copyWith(
+        messages: const <RagMessage>[],
+        clearActiveSession: true,
+        streamingText: '',
+        error: null,
+      ),
+    );
+  }
+
+  FutureOr<void> _onSelectSession(
+    SelectRagSession event,
+    Emitter<RagState> emit,
+  ) {
+    if (state.isGenerating) return null;
+    final found = state.sessions.cast<RagSession?>().firstWhere(
+          (s) => s?.id == event.sessionId,
+          orElse: () => null,
+        );
+    if (found == null) return null;
+    emit(
+      state.copyWith(
+        activeSessionId: found.id,
+        messages: found.messages,
+        streamingText: '',
+        error: null,
+      ),
+    );
+  }
+
+  FutureOr<void> _onDeleteSession(
+    DeleteRagSession event,
+    Emitter<RagState> emit,
+  ) {
+    final remaining =
+        state.sessions.where((s) => s.id != event.sessionId).toList();
+    final deletedActive = state.activeSessionId == event.sessionId;
+    emit(
+      state.copyWith(
+        sessions: remaining,
+        clearActiveSession: deletedActive,
+        messages: deletedActive ? const <RagMessage>[] : state.messages,
+      ),
+    );
+  }
+
+  static (List<RagSession>, String) _upsertSession({
+    required List<RagSession> sessions,
+    required String? activeId,
+    required List<RagMessage> messages,
+  }) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final id = activeId ?? '$now';
+    final firstUser = messages.cast<RagMessage?>().firstWhere(
+          (m) => m?.isUser ?? false,
+          orElse: () => null,
+        );
+    final rawTitle = firstUser?.text.trim() ?? 'New Chat';
+    final title =
+        rawTitle.length > 42 ? '${rawTitle.substring(0, 42)}...' : rawTitle;
+
+    final updated = RagSession(
+      id: id,
+      title: title,
+      updatedAtMs: now,
+      messages: List<RagMessage>.of(messages),
+    );
+
+    final next = <RagSession>[
+      updated,
+      ...sessions.where((s) => s.id != id),
+    ];
+    if (next.length > _maxSessions) {
+      next.removeRange(_maxSessions, next.length);
+    }
+    return (next, id);
   }
 
   Future<void> _onSetLlmEngine(
@@ -358,8 +472,24 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     if (prev is EdgeAiLlmEngine && prev != _engine) {
       await prev.dispose();
     }
+    if (_engine is EdgeAiLlmEngine) {
+      emit(
+        state.copyWith(
+          isLoadingModel: true,
+          engineName: _engine.name,
+          useLocalLlm: event.useLocalLlm,
+          selectedModelId: event.modelId ?? state.selectedModelId,
+        ),
+      );
+      try {
+        await (_engine as EdgeAiLlmEngine).warmUp();
+      } catch (_) {}
+      emit(state.copyWith(isLoadingModel: false));
+      return;
+    }
     emit(
       state.copyWith(
+        isLoadingModel: false,
         engineName: _engine.name,
         useLocalLlm: event.useLocalLlm,
         selectedModelId: event.modelId ?? state.selectedModelId,

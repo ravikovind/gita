@@ -44,7 +44,7 @@
   "license": "License",
   "contactUs": "Contact Us",
   "contribute": "Contribute",
-  "askGita": "Ask Gita",
+  "askGita": "Gita AI",
   "askGitaClear": "Clear chat",
   "askGitaHint": "Ask a question or enter a verse (e.g. 2.47)...",
   "askGitaTitle": "Local-First Gita Assistant",
@@ -74,7 +74,7 @@
   "voiceOutputLabel": "Voice Output (TTS)",
   "voiceSystemDefault": "System Default",
   "voiceTest": "Test voice",
-  "askGitaThinking": "Thinking with {engine}...",
+  "askGitaThinking": "Contemplating...",
   "@askGitaThinking": {
     "placeholders": {
       "engine": {
@@ -82,7 +82,7 @@
       }
     }
   },
-  "askGitaStreaming": "Streaming from {engine}...",
+  "askGitaStreaming": "Writing...",
   "@askGitaStreaming": {
     "placeholders": {
       "engine": {

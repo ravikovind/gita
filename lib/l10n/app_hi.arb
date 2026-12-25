@@ -32,7 +32,7 @@
   "license": "लाइसेंस",
   "contactUs": "संपर्क करें",
   "contribute": "योगदान दें",
-  "askGita": "गीता से पूछें",
+  "askGita": "गीता AI",
   "askGitaClear": "चैट साफ़ करें",
   "askGitaHint": "गीता से कोई प्रश्न पूछें या 2.47 लिखें...",
   "askGitaTitle": "ऑफ़लाइन गीता मार्गदर्शन",
@@ -62,6 +62,6 @@
   "voiceOutputLabel": "वॉइस आउटपुट (TTS)",
   "voiceSystemDefault": "सिस्टम डिफ़ॉल्ट",
   "voiceTest": "आवाज़ जांचें",
-  "askGitaThinking": "{engine} सोच रहा है...",
-  "askGitaStreaming": "{engine} उत्तर लिख रहा है..."
+  "askGitaThinking": "चिंतन कर रहे हैं...",
+  "askGitaStreaming": "उत्तर लिख रहे हैं..."
 }

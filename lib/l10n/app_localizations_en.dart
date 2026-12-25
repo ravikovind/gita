@@ -113,7 +113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contribute => 'Contribute';
 
   @override
-  String get askGita => 'Ask Gita';
+  String get askGita => 'Gita AI';
 
   @override
   String get askGitaClear => 'Clear chat';
@@ -207,11 +207,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String askGitaThinking(String engine) {
-    return 'Thinking with $engine...';
+    return 'Contemplating...';
   }
 
   @override
   String askGitaStreaming(String engine) {
-    return 'Streaming from $engine...';
+    return 'Writing...';
   }
 }
