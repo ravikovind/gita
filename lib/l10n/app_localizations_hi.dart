@@ -111,4 +111,105 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get contribute => 'योगदान दें';
+
+  @override
+  String get askGita => 'गीता से पूछें';
+
+  @override
+  String get askGitaClear => 'चैट साफ़ करें';
+
+  @override
+  String get askGitaHint => 'गीता से कोई प्रश्न पूछें या 2.47 लिखें...';
+
+  @override
+  String get askGitaTitle => 'ऑफ़लाइन गीता मार्गदर्शन';
+
+  @override
+  String get askGitaSubtitle => 'प्रश्न पूछें और सीधे संबंधित श्लोकों पर जाएँ।';
+
+  @override
+  String get localAiTitle => 'लोकल AI (स्मॉल LLM)';
+
+  @override
+  String get localAiSubtitleEmpty => 'वैकल्पिक ऑफ़लाइन GGUF मॉडल';
+
+  @override
+  String get localAiEnable => 'लोकल LLM मोड चालू करें';
+
+  @override
+  String get localAiDownload => 'डाउनलोड करें';
+
+  @override
+  String get localAiDisclaimer =>
+      'ऑन-डिवाइस AI के उत्तर की सटीकता और गति बदल सकती है। कृपया उद्धृत श्लोकों से सत्यापित करें।';
+
+  @override
+  String get askGitaStop => 'रोकें';
+
+  @override
+  String get askGitaSpeak => 'सुनें';
+
+  @override
+  String get askGitaStopSpeaking => 'बंद करें';
+
+  @override
+  String get askGitaCopy => 'कॉपी करें';
+
+  @override
+  String get askGitaCopied => 'कॉपी किया गया';
+
+  @override
+  String get askGitaListening => 'सुन रहे हैं...';
+
+  @override
+  String get askGitaListeningPrompt => 'सुन रहे हैं... अब बोलें';
+
+  @override
+  String get askGitaSpeakQuestion => 'बोलकर पूछें';
+
+  @override
+  String get askGitaStopListening => 'सुनना बंद करें';
+
+  @override
+  String get askGitaMicDenied => 'कृपया माइक्रोफ़ोन की अनुमति दें';
+
+  @override
+  String get askGitaRetrievedShlokas => 'संबंधित श्लोक';
+
+  @override
+  String get askGitaSearching => '701 श्लोक खोजे जा रहे हैं...';
+
+  @override
+  String get askGitaCached => 'कैश से तुरंत उत्तर';
+
+  @override
+  String get askGitaManageModels => 'मॉडल प्रबंधित और डाउनलोड करें';
+
+  @override
+  String get voiceSettingsTitle => 'वॉइस और स्पीच सेटिंग्स';
+
+  @override
+  String get voiceMicReady => 'माइक तैयार है';
+
+  @override
+  String get voiceGrantMic => 'माइक अनुमति दें';
+
+  @override
+  String get voiceOutputLabel => 'वॉइस आउटपुट (TTS)';
+
+  @override
+  String get voiceSystemDefault => 'सिस्टम डिफ़ॉल्ट';
+
+  @override
+  String get voiceTest => 'आवाज़ जांचें';
+
+  @override
+  String askGitaThinking(String engine) {
+    return '$engine सोच रहा है...';
+  }
+
+  @override
+  String askGitaStreaming(String engine) {
+    return '$engine उत्तर लिख रहा है...';
+  }
 }

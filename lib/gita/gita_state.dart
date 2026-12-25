@@ -29,10 +29,6 @@ class GitaState extends Equatable {
 
   factory GitaState.fromJson(Map<String, dynamic> json) {
     return GitaState(
-      chapters: (json['chaptersOf'] as List<dynamic>?)
-              ?.map((e) => Chapter.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          <Chapter>[],
       completed: (json['completed'] as Map<String, dynamic>?)?.map(
             (k, e) => MapEntry(
               int.parse(k),
@@ -45,9 +41,11 @@ class GitaState extends Equatable {
 
   /// toJson method is used to convert the GitaState to json data.
   /// This method is used by HydratedBloc.
+  ///
+  /// Only [completed] verse progress is persisted; [chapters] are loaded
+  /// from bundled assets in a background isolate via [Service.chapters].
   Map<String, dynamic> toJson() {
     return {
-      'chaptersOf': chapters.map((e) => e.toJson()).toList(),
       'completed': completed.map(
         (k, e) => MapEntry(
           k.toString(),

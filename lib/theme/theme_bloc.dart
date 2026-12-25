@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:gita/core/utils/theme.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 

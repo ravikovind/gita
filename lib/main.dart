@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
+import 'package:flutter_edge_ai_llama/flutter_edge_ai_llama.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:gita/core/route/router.dart';
 import 'package:gita/core/utils/contants.dart';
@@ -14,6 +17,7 @@ import 'package:gita/data/services/service.dart';
 import 'package:gita/firebase_options.dart';
 import 'package:gita/gita/gita_bloc.dart';
 import 'package:gita/localization/localization_bloc.dart';
+import 'package:gita/rag/bloc/rag_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'l10n/app_localizations.dart';
 import 'package:gita/theme/theme_bloc.dart';
@@ -53,6 +57,14 @@ Future<void> main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
 
+    /// [flutter_edge_ai] initialize llama.cpp + LiteRT-LM engines
+    await FlutterEdgeAi.initialize(
+      inferenceEngines: const [
+        LlamaEngineProvider(),
+        LiteRtLmEngine(),
+      ],
+    );
+
     // non-async exceptions
     FlutterError.onError = (errorDetails) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
@@ -89,6 +101,11 @@ class MyApp extends StatelessWidget {
             create: (context) => GitaBloc(
               repository: RepositoryImpl(service: Service()),
             )..add(Chapters()),
+          ),
+
+          /// rag
+          BlocProvider<RagBloc>(
+            create: (context) => RagBloc(),
           ),
         ],
         child: BlocBuilder<ThemeBloc, (ThemeMode, TextSizeMode)>(

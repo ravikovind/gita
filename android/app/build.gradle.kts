@@ -27,15 +27,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     java {
         toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+            languageVersion.set(JavaLanguageVersion.of(21))
         }
-    }    
+    }
 
     defaultConfig {
         applicationId = "com.gita"
@@ -62,6 +58,12 @@ android {
                debugSymbolLevel = "SYMBOL_TABLE"
             }
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
 

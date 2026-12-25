@@ -1,4 +1,5 @@
 import 'package:gita/pages/about_us.dart';
+import 'package:gita/pages/ask_gita.dart';
 import 'package:gita/pages/chapter.dart';
 import 'package:gita/pages/contact_us.dart';
 import 'package:gita/pages/download.dart';
@@ -68,6 +69,11 @@ class AppRouter {
               path: kSettingsRoute,
               name: kSettingsRoute,
               builder: (context, state) => const SettingsPage(),
+            ),
+            GoRoute(
+              path: kAskGitaRoute,
+              name: kAskGitaRoute,
+              builder: (context, state) => const AskGitaPage(),
             ),
             GoRoute(
               path: kPrivacyPolicyRoute,

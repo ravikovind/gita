@@ -43,5 +43,51 @@
   "termsOfService": "Terms of Service",
   "license": "License",
   "contactUs": "Contact Us",
-  "contribute": "Contribute"
+  "contribute": "Contribute",
+  "askGita": "Ask Gita",
+  "askGitaClear": "Clear chat",
+  "askGitaHint": "Ask a question or enter a verse (e.g. 2.47)...",
+  "askGitaTitle": "Local-First Gita Assistant",
+  "askGitaSubtitle": "Ask a question and jump directly to cited shlokas.",
+  "localAiTitle": "Local AI (Small LLM)",
+  "localAiSubtitleEmpty": "Optional offline GGUF model",
+  "localAiEnable": "Enable Local LLM Mode",
+  "localAiDownload": "Download",
+  "localAiDisclaimer": "On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.",
+  "askGitaStop": "Stop",
+  "askGitaSpeak": "Speak",
+  "askGitaStopSpeaking": "Stop speaking",
+  "askGitaCopy": "Copy",
+  "askGitaCopied": "Copied",
+  "askGitaListening": "Listening...",
+  "askGitaListeningPrompt": "Listening... speak now",
+  "askGitaSpeakQuestion": "Speak question",
+  "askGitaStopListening": "Stop listening",
+  "askGitaMicDenied": "Please allow microphone permission to use voice input",
+  "askGitaRetrievedShlokas": "Retrieved Shlokas",
+  "askGitaSearching": "Searching 701 shlokas...",
+  "askGitaCached": "Cached • instant",
+  "askGitaManageModels": "Manage & Download Models",
+  "voiceSettingsTitle": "Voice & Speech Settings",
+  "voiceMicReady": "Mic Ready",
+  "voiceGrantMic": "Grant Mic",
+  "voiceOutputLabel": "Voice Output (TTS)",
+  "voiceSystemDefault": "System Default",
+  "voiceTest": "Test voice",
+  "askGitaThinking": "Thinking with {engine}...",
+  "@askGitaThinking": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "askGitaStreaming": "Streaming from {engine}...",
+  "@askGitaStreaming": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/route/routes.dart';
@@ -32,6 +32,16 @@ class HomePage extends StatelessWidget {
               ),
         ),
         actions: [
+          IconButton.outlined(
+            tooltip: 'Ask Gita',
+            onPressed: () => context.pushNamed(
+              kAskGitaRoute,
+            ),
+            icon: const Icon(
+              LucideIcons.sparkles,
+            ),
+          ),
+          const SizedBox(width: 8),
           IconButton.outlined(
             onPressed: () => context.pushNamed(
               kSettingsRoute,

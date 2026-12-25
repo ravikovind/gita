@@ -111,4 +111,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contribute => 'Contribute';
+
+  @override
+  String get askGita => 'Ask Gita';
+
+  @override
+  String get askGitaClear => 'Clear chat';
+
+  @override
+  String get askGitaHint => 'Ask a question or enter a verse (e.g. 2.47)...';
+
+  @override
+  String get askGitaTitle => 'Local-First Gita Assistant';
+
+  @override
+  String get askGitaSubtitle =>
+      'Ask a question and jump directly to cited shlokas.';
+
+  @override
+  String get localAiTitle => 'Local AI (Small LLM)';
+
+  @override
+  String get localAiSubtitleEmpty => 'Optional offline GGUF model';
+
+  @override
+  String get localAiEnable => 'Enable Local LLM Mode';
+
+  @override
+  String get localAiDownload => 'Download';
+
+  @override
+  String get localAiDisclaimer =>
+      'On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.';
+
+  @override
+  String get askGitaStop => 'Stop';
+
+  @override
+  String get askGitaSpeak => 'Speak';
+
+  @override
+  String get askGitaStopSpeaking => 'Stop speaking';
+
+  @override
+  String get askGitaCopy => 'Copy';
+
+  @override
+  String get askGitaCopied => 'Copied';
+
+  @override
+  String get askGitaListening => 'Listening...';
+
+  @override
+  String get askGitaListeningPrompt => 'Listening... speak now';
+
+  @override
+  String get askGitaSpeakQuestion => 'Speak question';
+
+  @override
+  String get askGitaStopListening => 'Stop listening';
+
+  @override
+  String get askGitaMicDenied =>
+      'Please allow microphone permission to use voice input';
+
+  @override
+  String get askGitaRetrievedShlokas => 'Retrieved Shlokas';
+
+  @override
+  String get askGitaSearching => 'Searching 701 shlokas...';
+
+  @override
+  String get askGitaCached => 'Cached • instant';
+
+  @override
+  String get askGitaManageModels => 'Manage & Download Models';
+
+  @override
+  String get voiceSettingsTitle => 'Voice & Speech Settings';
+
+  @override
+  String get voiceMicReady => 'Mic Ready';
+
+  @override
+  String get voiceGrantMic => 'Grant Mic';
+
+  @override
+  String get voiceOutputLabel => 'Voice Output (TTS)';
+
+  @override
+  String get voiceSystemDefault => 'System Default';
+
+  @override
+  String get voiceTest => 'Test voice';
+
+  @override
+  String askGitaThinking(String engine) {
+    return 'Thinking with $engine...';
+  }
+
+  @override
+  String askGitaStreaming(String engine) {
+    return 'Streaming from $engine...';
+  }
 }

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -295,6 +292,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contribute'**
   String get contribute;
+
+  /// No description provided for @askGita.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Gita'**
+  String get askGita;
+
+  /// No description provided for @askGitaClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear chat'**
+  String get askGitaClear;
+
+  /// No description provided for @askGitaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question or enter a verse (e.g. 2.47)...'**
+  String get askGitaHint;
+
+  /// No description provided for @askGitaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First Gita Assistant'**
+  String get askGitaTitle;
+
+  /// No description provided for @askGitaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question and jump directly to cited shlokas.'**
+  String get askGitaSubtitle;
+
+  /// No description provided for @localAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local AI (Small LLM)'**
+  String get localAiTitle;
+
+  /// No description provided for @localAiSubtitleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional offline GGUF model'**
+  String get localAiSubtitleEmpty;
+
+  /// No description provided for @localAiEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Local LLM Mode'**
+  String get localAiEnable;
+
+  /// No description provided for @localAiDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get localAiDownload;
+
+  /// No description provided for @localAiDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.'**
+  String get localAiDisclaimer;
+
+  /// No description provided for @askGitaStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get askGitaStop;
+
+  /// No description provided for @askGitaSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get askGitaSpeak;
+
+  /// No description provided for @askGitaStopSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop speaking'**
+  String get askGitaStopSpeaking;
+
+  /// No description provided for @askGitaCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get askGitaCopy;
+
+  /// No description provided for @askGitaCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get askGitaCopied;
+
+  /// No description provided for @askGitaListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get askGitaListening;
+
+  /// No description provided for @askGitaListeningPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening... speak now'**
+  String get askGitaListeningPrompt;
+
+  /// No description provided for @askGitaSpeakQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak question'**
+  String get askGitaSpeakQuestion;
+
+  /// No description provided for @askGitaStopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get askGitaStopListening;
+
+  /// No description provided for @askGitaMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Please allow microphone permission to use voice input'**
+  String get askGitaMicDenied;
+
+  /// No description provided for @askGitaRetrievedShlokas.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrieved Shlokas'**
+  String get askGitaRetrievedShlokas;
+
+  /// No description provided for @askGitaSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching 701 shlokas...'**
+  String get askGitaSearching;
+
+  /// No description provided for @askGitaCached.
+  ///
+  /// In en, this message translates to:
+  /// **'Cached • instant'**
+  String get askGitaCached;
+
+  /// No description provided for @askGitaManageModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage & Download Models'**
+  String get askGitaManageModels;
+
+  /// No description provided for @voiceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice & Speech Settings'**
+  String get voiceSettingsTitle;
+
+  /// No description provided for @voiceMicReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic Ready'**
+  String get voiceMicReady;
+
+  /// No description provided for @voiceGrantMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Mic'**
+  String get voiceGrantMic;
+
+  /// No description provided for @voiceOutputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Output (TTS)'**
+  String get voiceOutputLabel;
+
+  /// No description provided for @voiceSystemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get voiceSystemDefault;
+
+  /// No description provided for @voiceTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test voice'**
+  String get voiceTest;
+
+  /// No description provided for @askGitaThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking with {engine}...'**
+  String askGitaThinking(String engine);
+
+  /// No description provided for @askGitaStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming from {engine}...'**
+  String askGitaStreaming(String engine);
 }
 
 class _AppLocalizationsDelegate

@@ -18,30 +18,36 @@ dependencies:
 
   intl: any # for internationalization & localization
 
-  firebase_core: ^4.1.1 #firebase
-  firebase_crashlytics: ^5.0.2 # crashlytics
+  firebase_core: ^5.3.0 #firebase
+  firebase_crashlytics: ^6.2.0 # crashlytics
 
-  equatable: ^2.0.7 # for value equality
-  crypto: ^3.0.6 # crypto
-  path_provider: ^2.1.5 # for file system access
-  flutter_bloc: ^9.1.1 # for state management
-  hydrated_bloc: ^10.1.1 # for state persistence
-  url_launcher: ^6.3.2 # for launching URIs
-  go_router: ^16.2.4 # for routing, navigation & deep-linking
-  share_plus: ^12.0.0 # for sharing content
+  equatable: ^3.0.0 # for value equality
+  crypto: ^3.0.8 # crypto
+  path_provider: ^2.1.7 # for file system access
+  flutter_bloc: ^9.1.4 # for state management
+  hydrated_bloc: ^11.0.2 # for state persistence
+  url_launcher: ^6.3.3 # for launching URIs
+  go_router: ^18.2.1 # for routing, navigation & deep-linking
+  share_plus: ^13.3.1 # for sharing content
   adaptive_screen_utils: ^2.4.0 # for adaptive screen size & layout
-  flutter_lucide: ^1.7.0 #icons
-  google_fonts: ^6.3.2 # for Google Fonts
-  flutter_widget_from_html: ^0.17.1
+  flutter_lucide: ^1.96.0 #icons
+  google_fonts: ^9.0.0 # for Google Fonts
+  flutter_widget_from_html: ^0.18.0
+  material_ui: ^1.14.0
+  flutter_edge_ai: ^2.9.5
+  flutter_edge_ai_llama: ^0.7.0
 
+  flutter_tts: any
+  flutter_edge_ai_litertlm: ^1.25.1
+  speech_to_text: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0 # for linting
-  flutter_native_splash: ^2.4.6 # for native splash screen
-  icons_launcher: ^3.0.3 # for app icons
-  package_rename: ^1.10.0 # updating display name
+  flutter_native_splash: ^2.4.8
+  icons_launcher: ^3.1.0
+  package_rename: ^1.10.1
 
 flutter:
   uses-material-design: true
