@@ -99,6 +99,7 @@ Future<void> _initOptionalFirebase() async {
 }
 
 Future<void> _initEdgeAi() async {
+  if (kIsWeb) return;
   try {
     await FlutterEdgeAi.initialize(
       inferenceEngines: const [

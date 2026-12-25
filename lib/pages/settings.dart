@@ -429,6 +429,23 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
           prev.isDownloadingModel && !curr.isDownloadingModel,
       listener: (context, state) => _refreshAllInstalled(),
       builder: (context, ragState) {
+        if (kIsWeb) {
+          return ExpansionTile(
+            title: Text(l10n?.localAiTitle ?? 'Local AI (Small LLM)'),
+            subtitle: const Text('Web uses local scripture retrieval (RAG)'),
+            childrenPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            children: [
+              Text(
+                'On-device Hugging Face model downloads are available on the Android, Windows, Linux, and iOS apps. On Web, Gita AI uses fast local scripture retrieval.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          );
+        }
+
         final isDownloading = ragState.isDownloadingModel;
         final downloadingId = ragState.downloadingModelId;
         final progress = ragState.downloadProgress;

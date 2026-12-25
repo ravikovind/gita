@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 
 /// Metadata for a downloadable on-device GGUF model.
@@ -152,6 +153,7 @@ class EdgeAiModelManager {
   const EdgeAiModelManager();
 
   Future<bool> isInstalled(EdgeAiModelPreset preset) async {
+    if (kIsWeb) return false;
     return FlutterEdgeAi.isModelInstalled(preset.id);
   }
 
@@ -159,6 +161,11 @@ class EdgeAiModelManager {
     EdgeAiModelPreset preset, {
     void Function(int progressPercent)? onProgress,
   }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'On-device AI model downloads are available on mobile & desktop apps.',
+      );
+    }
     var installer = FlutterEdgeAi.installModel(
       modelType: preset.modelType,
       fileType: preset.fileType,
@@ -172,6 +179,7 @@ class EdgeAiModelManager {
   }
 
   Future<void> uninstall(EdgeAiModelPreset preset) async {
+    if (kIsWeb) return;
     await FlutterEdgeAi.uninstallModel(preset.id);
   }
 }
