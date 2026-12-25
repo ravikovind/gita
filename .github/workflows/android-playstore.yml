@@ -22,6 +22,17 @@ jobs:
     name: Build Android AAB & Publish to Play Store
     runs-on: ubuntu-latest
     steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -62,16 +73,11 @@ jobs:
       - name: Build Android App Bundle (AAB)
         run: flutter build appbundle --release
 
-      - name: Build Android APK
-        run: flutter build apk --release
-
-      - name: Upload Android artifacts
+      - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gita-android-release
-          path: |
-            build/app/outputs/bundle/release/app-release.aab
-            build/app/outputs/flutter-apk/app-release.apk
+          name: gita-android-aab
+          path: build/app/outputs/bundle/release/app-release.aab
 
       - name: Upload to Google Play Store
         uses: r0adkll/upload-google-play@v1
