@@ -174,12 +174,6 @@ app.*.symbols
 # ingore dart environments -> lib/core/environments/*.dart
 lib/core/environments/
 
-# Gita JSON data files
-gita/chapters.json
-gita/commentary.json
-gita/shlokas.json
-gita/embeddings.bin
-
 # Python virtual environment
 .venv/
 

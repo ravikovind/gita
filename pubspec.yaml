@@ -3,7 +3,7 @@ description: श्रीमद् भगवद् गीता [Srimad Bhagavad
 
 publish_to: "none"
 
-version: 25.1.0+31
+version: 25.1.0+32
 
 environment:
   sdk: ">=3.0.6 <4.0.0"
