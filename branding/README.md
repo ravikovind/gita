@@ -23,3 +23,7 @@ snap-x render branding/designs/*.mjs --out branding/output
 | `08-x-post.png` | `1200×675` | PNG | X (Twitter) launch post |
 | `09-instagram-post.png` | `1080×1350` | PNG | Instagram portrait post |
 | `10-play-phone-landscape.png` | `1920×1080` | `no alpha` | Google Play landscape / tablet / desktop banner |
+| `11-tv-banner.png` | `1280×720` | `no alpha` | Google Play Android TV banner (`tvBanner`) |
+| `12-desktop-ss-01-read.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 1 — 18 Chapters |
+| `13-desktop-ss-02-gita-ai.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 2 — Ask Gita AI |
+| `14-desktop-ss-03-shloka.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 3 — Shloka & TTS |

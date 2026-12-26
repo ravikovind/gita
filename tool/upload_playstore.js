@@ -27,7 +27,37 @@ const path = require('path');
 
 dns.setDefaultResultOrder('ipv4first');
 
-const saRaw = process.env.PLAY_STORE_SERVICE_ACCOUNT_JSON;
+function loadDotEnv(filePath = path.resolve(__dirname, '../.env')) {
+  if (!fs.existsSync(filePath)) return;
+  for (const raw of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadDotEnv();
+
+function resolveServiceAccountJson(value) {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed.startsWith('{')) return trimmed;
+  if (fs.existsSync(trimmed)) return fs.readFileSync(trimmed, 'utf8');
+  throw new Error('PLAY_STORE_SERVICE_ACCOUNT_JSON must be raw JSON or a valid file path.');
+}
+
+const saRaw = resolveServiceAccountJson(
+  process.env.PLAY_STORE_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_APPLICATION_CREDENTIALS
+);
 const packageName = process.env.PACKAGE_NAME || 'com.gita';
 const aabPath = process.env.AAB_PATH || 'build/app/outputs/bundle/release/app-release.aab';
 const track = process.env.TRACK || 'internal';
@@ -142,7 +172,7 @@ function loadReleaseNotes(dir, enabledLanguages) {
 
 async function main() {
   if (!saRaw) {
-    throw new Error('PLAY_STORE_SERVICE_ACCOUNT_JSON is not set.');
+    throw new Error('Set PLAY_STORE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS (in env or .env).');
   }
   if (!fs.existsSync(aabPath)) {
     throw new Error(`AAB file not found at ${aabPath}`);
