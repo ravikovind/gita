@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       track:
@@ -25,7 +23,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   check-version:
@@ -41,20 +39,28 @@ jobs:
           fetch-depth: 0
 
       - id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           NEW_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           echo "version=${NEW_VERSION%%+*}" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          BEFORE_SHA="${{ github.event.before }}"
-          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
-            BEFORE_SHA=$(git rev-parse HEAD^)
+          TARGET_BEFORE="$BEFORE_SHA"
+          if [ -z "$TARGET_BEFORE" ] || [ "$TARGET_BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${TARGET_BEFORE}^{commit}" 2>/dev/null; then
+            TARGET_BEFORE=$(git rev-parse HEAD^ 2>/dev/null || echo "")
           fi
-          OLD_VERSION=$(git show "$BEFORE_SHA:pubspec.yaml" | grep '^version:' | awk '{print $2}')
+          if [ -z "$TARGET_BEFORE" ]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          OLD_VERSION=$(git show "${TARGET_BEFORE}:pubspec.yaml" 2>/dev/null | grep '^version:' | awk '{print $2}' || echo "")
           echo "old=$OLD_VERSION new=$NEW_VERSION"
-          if [ "$OLD_VERSION" != "$NEW_VERSION" ]; then
+          if [ -n "$OLD_VERSION" ] && [ "$OLD_VERSION" != "$NEW_VERSION" ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_release=false" >> "$GITHUB_OUTPUT"
@@ -108,6 +114,8 @@ jobs:
     if: needs.check-version.outputs.should_release == 'true'
     runs-on: windows-latest
     timeout-minutes: 35
+    permissions:
+      contents: write
     env:
       CMAKE_POLICY_VERSION_MINIMUM: '3.5'
     steps:
@@ -151,6 +159,8 @@ jobs:
     if: needs.check-version.outputs.should_release == 'true'
     runs-on: macos-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -203,6 +213,8 @@ jobs:
     if: needs.check-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
