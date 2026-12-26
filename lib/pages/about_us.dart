@@ -171,10 +171,12 @@ const html = """
 
         <h2>Platform Availability</h2>
         <ul>
-            <li><strong>Android:</strong> Available on Google Play Store for phones, tablets, and Android TV</li>
+            <li><strong>Android:</strong> <a href="https://play.google.com/store/apps/details?id=com.gita" target="_blank">Google Play Store</a> (phones, tablets, and Android TV)</li>
             <li><strong>Web:</strong> Accessible at <a href="https://shrimadbhagavadgita.web.app" target="_blank">shrimadbhagavadgita.web.app</a></li>
-            <li><strong>Linux &amp; Windows:</strong> Desktop builds available via <a href="https://github.com/ravikovind/gita/releases" target="_blank">GitHub Releases</a></li>
-            <li><strong>iOS &amp; macOS:</strong> Coming Soon</li>
+            <li><strong>Linux:</strong> <a href="https://snapcraft.io/gita" target="_blank">Snap Store (gita)</a> &amp; <a href="https://github.com/ravikovind/gita/releases/latest/download/gita-linux-x64.tar.gz" target="_blank">Direct tarball</a></li>
+            <li><strong>Windows:</strong> <a href="https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip" target="_blank">GitHub Releases (gita-windows-x64.zip)</a></li>
+            <li><strong>macOS (14.0+):</strong> <a href="https://github.com/ravikovind/gita/releases/latest/download/gita-macos.zip" target="_blank">GitHub Releases (gita-macos.zip, unsigned)</a></li>
+            <li><strong>iOS &amp; iPadOS:</strong> Coming Soon</li>
         </ul>
 
         <h2>Data Source &amp; Acknowledgment</h2>

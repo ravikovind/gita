@@ -15,6 +15,7 @@ import 'package:gita/rag/services/edge_ai_model_manager.dart';
 import 'package:gita/rag/services/llm_engine.dart';
 import 'package:gita/theme/theme_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -64,10 +65,34 @@ class SettingsPage extends StatelessWidget {
                     ),
                     trailing: const Icon(LucideIcons.share),
                     onTap: () async {
-                      final uri = Uri.parse(
-                        'https://play.app.goo.gl/?link=https://$kAndroidURL',
+                      final uri = Uri.parse('https://$kAndroidURL');
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
                       );
-                      await launchUrl(uri);
+                    },
+                  ),
+                  ListTile(
+                    title: const Text(
+                      "Linux (Snap)",
+                    ),
+                    subtitle: Text(
+                      "Install from Snap Store",
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.4,
+                            wordSpacing: 2.4,
+                          ),
+                    ),
+                    trailing: const Icon(LucideIcons.share),
+                    onTap: () async {
+                      final uri = Uri.parse('https://snapcraft.io/gita');
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
                     },
                   ),
                   ListTile(
@@ -75,22 +100,54 @@ class SettingsPage extends StatelessWidget {
                       "Windows",
                     ),
                     subtitle: Text(
-                      "Coming Soon",
+                      "Download from GitHub Releases",
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .error
-                                .withValues(alpha: 0.8),
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 2.4,
                             wordSpacing: 2.4,
                           ),
                     ),
                     trailing: const Icon(LucideIcons.share),
+                    onTap: () async {
+                      final uri = Uri.parse(
+                        'https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip',
+                      );
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
                   ),
                   ListTile(
                     title: const Text(
-                      "iOS, MacOS & iPadOS",
+                      "macOS (14.0+)",
+                    ),
+                    subtitle: Text(
+                      "Download from GitHub Releases (unsigned)",
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2.4,
+                            wordSpacing: 2.4,
+                          ),
+                    ),
+                    trailing: const Icon(LucideIcons.share),
+                    onTap: () async {
+                      final uri = Uri.parse(
+                        'https://github.com/ravikovind/gita/releases/latest/download/gita-macos.zip',
+                      );
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: const Text(
+                      "iOS & iPadOS",
                     ),
                     subtitle: Text(
                       "Coming Soon",
@@ -124,11 +181,8 @@ class SettingsPage extends StatelessWidget {
                 ),
                 trailing: const Icon(LucideIcons.share),
                 onTap: () async {
-                  final uri = Uri(
-                    path: 'shrimadbhagavadgita.web.app',
-                    scheme: 'https',
-                  );
-                  await launchUrl(uri);
+                  final uri = Uri.parse('https://shrimadbhagavadgita.web.app/');
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
                 },
               ),
             ExpansionTile(
@@ -297,19 +351,23 @@ class SettingsPage extends StatelessWidget {
                 AppLocalizations.of(context)?.license ?? "License",
               ),
               trailing: const Icon(LucideIcons.book),
-              onTap: () async => showLicensePage(
-                context: context,
-                applicationName:
-                    'Bhagavad Gita(श्रीमद् भगवद् गीता [Gita - The Song of The Lord])',
-                applicationVersion: '3.0.0',
-                applicationIcon: const SizedBox(
-                  height: 100.0,
-                  width: 100.0,
-                  child: Image(
-                    image: AssetImage('gita/logo.png'),
+              onTap: () async {
+                final info = await PackageInfo.fromPlatform();
+                if (!context.mounted) return;
+                showLicensePage(
+                  context: context,
+                  applicationName:
+                      'Bhagavad Gita(श्रीमद् भगवद् गीता [Gita - The Song of The Lord])',
+                  applicationVersion: 'v${info.version}+${info.buildNumber}',
+                  applicationIcon: const SizedBox(
+                    height: 100.0,
+                    width: 100.0,
+                    child: Image(
+                      image: AssetImage('gita/logo.png'),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
             const SizedBox(
               height: 64.0,
@@ -332,6 +390,26 @@ class SettingsPage extends StatelessWidget {
                         Theme.of(context).colorScheme.surfaceContainerHighest,
                   ),
             ),
+            FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (context, snapshot) {
+                final info = snapshot.data;
+                if (info == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
+                  child: Text(
+                    'v${info.version}+${info.buildNumber}',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                );
+              },
+            ),
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
@@ -349,12 +427,7 @@ class SettingsPage extends StatelessWidget {
                         final uri = Uri.parse(
                           'https://ravikovind.github.io/',
                         );
-
-                        try {
-                          launchUrl(uri);
-                        } catch (e) {
-                          throw 'There was an error trying to launch the URL: $uri';
-                        }
+                        launchUrl(uri, mode: LaunchMode.externalApplication);
                       },
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.error,
@@ -367,6 +440,31 @@ class SettingsPage extends StatelessWidget {
                           LucideIcons.share,
                           size: 16,
                           color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const TextSpan(text: '  •  '),
+                  TextSpan(
+                    text: 'GitHub',
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () {
+                        final uri = Uri.parse(
+                          'https://github.com/ravikovind/gita',
+                        );
+                        launchUrl(uri, mode: LaunchMode.externalApplication);
+                      },
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                    children: [
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: Icon(
+                          LucideIcons.external_link,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ],

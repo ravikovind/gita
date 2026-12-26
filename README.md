@@ -63,7 +63,7 @@ Powered by a single unified 4-job workflow ([`.github/workflows/release.yml`](.g
 
 | Platform | Distribution / Status | CI/CD Job |
 | --- | --- | --- |
-| **Android** | Google Play (`com.gita`) & GitHub Release APK | `linux-android` (`ubuntu-24.04`) |
+| **Android** | [Google Play (`com.gita`)](https://play.google.com/store/apps/details?id=com.gita) & [GitHub Release APK](https://github.com/ravikovind/gita/releases/latest) | `linux-android` (`ubuntu-24.04`) |
 | **Linux (x64)** | [Snap Store (`gita`)](https://snapcraft.io/gita) & [Direct tarball](https://github.com/ravikovind/gita/releases/latest/download/gita-linux-x64.tar.gz) | `linux-android` (`ubuntu-24.04`) |
 | **Web (Wasm)** | Live on [shrimadbhagavadgita.web.app](https://shrimadbhagavadgita.web.app) & [bhagavad-gita-india.web.app](https://bhagavad-gita-india.web.app) | `web` (`ubuntu-latest`) |
 | **Windows (x64)** | [Direct zip (`gita-windows-x64.zip`)](https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip) | `windows` (`windows-latest`) |
