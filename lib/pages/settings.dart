@@ -50,7 +50,7 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   ListTile(
                     title: const Text(
-                      "Android, Tab, Android TV & Wear OS(Watch)",
+                      "Android, Tab & Android TV",
                     ),
                     subtitle: Text(
                       "Download & Install from Google Play Store",

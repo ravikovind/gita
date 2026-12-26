@@ -171,7 +171,7 @@ const html = """
 
         <h2>Platform Availability</h2>
         <ul>
-            <li><strong>Android:</strong> Available on Google Play Store for phones, tablets, Android TV, and Wear OS</li>
+            <li><strong>Android:</strong> Available on Google Play Store for phones, tablets, and Android TV</li>
             <li><strong>Web:</strong> Accessible at <a href="https://shrimadbhagavadgita.web.app" target="_blank">shrimadbhagavadgita.web.app</a></li>
             <li><strong>Linux &amp; Windows:</strong> Desktop builds available via <a href="https://github.com/ravikovind/gita/releases" target="_blank">GitHub Releases</a></li>
             <li><strong>iOS &amp; macOS:</strong> Coming Soon</li>

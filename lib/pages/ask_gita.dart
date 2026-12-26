@@ -132,9 +132,8 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
             ListTile(
               leading: const Icon(LucideIcons.zap),
               title: const Text('Retrieval Mode (Instant • 1ms)'),
-              trailing: !ragState.useLocalLlm
-                  ? const Icon(LucideIcons.check)
-                  : null,
+              trailing:
+                  !ragState.useLocalLlm ? const Icon(LucideIcons.check) : null,
               onTap: () {
                 context.read<RagBloc>().add(
                       const SetLlmEngine(
@@ -325,8 +324,7 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
                             message: state.messages[msgIndex],
                             engineName: state.engineName,
                             voiceOutput: _voiceOutput,
-                            isStreaming:
-                                state.isGenerating &&
+                            isStreaming: state.isGenerating &&
                                 msgIndex == state.messages.length - 1,
                           );
                         },
@@ -616,9 +614,8 @@ class _MessageBubble extends StatelessWidget {
                   : MediaQuery.sizeOf(context).width * 0.88),
         ),
         decoration: BoxDecoration(
-          color: isUser
-              ? colors.primaryContainer
-              : colors.surfaceContainerHighest,
+          color:
+              isUser ? colors.primaryContainer : colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Column(
@@ -810,8 +807,7 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                 },
               ),
               IconButton(
-                tooltip:
-                    AppLocalizations.of(context)?.askGitaCopy ?? 'Copy',
+                tooltip: AppLocalizations.of(context)?.askGitaCopy ?? 'Copy',
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(
@@ -1078,9 +1074,10 @@ class _ReasoningTrace extends StatelessWidget {
                 child: Text(
                   headerText,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontFamily: 'monospace',
                         color: colors.primary,
                         fontWeight: FontWeight.w600,
+                        letterSpacing: 1.6,
+                        wordSpacing: 1.6,
                       ),
                 ),
               ),
@@ -1093,7 +1090,8 @@ class _ReasoningTrace extends StatelessWidget {
                   ? '• search_gita(topK: 4)'
                   : '✓ search_gita → ${message.citations.map((c) => c.citation).join(', ')} (${_fmtMs(retMs)})',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontFamily: 'monospace',
+                    letterSpacing: 1.6,
+                    wordSpacing: 1.6,
                     color: colors.onSurfaceVariant,
                   ),
             ),
@@ -1105,7 +1103,8 @@ class _ReasoningTrace extends StatelessWidget {
                         : '• $engineName.stream(${_fmtMs(genMs ?? 0)})')
                     : '✓ $engineName (${_fmtMs(genMs ?? 0)})',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontFamily: 'monospace',
+                      letterSpacing: 1.6,
+                      wordSpacing: 1.6,
                       color: colors.onSurfaceVariant,
                     ),
               ),
