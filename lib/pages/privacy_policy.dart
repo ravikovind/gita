@@ -100,7 +100,12 @@ const html = """
     <div class="container">
         <p class="last-updated">Last updated: December 26, 2026</p>
 
-        <p>This Privacy Policy explains how we collect, use, and protect your information when you use our Service. It also outlines your privacy rights and how the law protects you.</p>
+        <p><strong>App:</strong> Bhagavad Gita: Hindi, EN &amp; AI (Package ID: <code>com.gita</code>)<br>
+        <strong>Developer / Publisher:</strong> JoiAmore (Lead Developer: Ravi Kovind)<br>
+        <strong>Contact Email:</strong> <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a><br>
+        <strong>Website:</strong> <a href="https://shrimadbhagavadgita.web.app/" target="_blank" rel="noopener">https://shrimadbhagavadgita.web.app/</a></p>
+
+        <p>This Privacy Policy explains how <strong>JoiAmore</strong> (developer <strong>Ravi Kovind</strong>) collects, uses, and protects your information when you use <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong> (<code>com.gita</code>). It also outlines your privacy rights and how the law protects you.</p>
 
         <p>By using our Service, you agree to the collection and use of information as described in this Privacy Policy.</p>
 
@@ -112,13 +117,13 @@ const html = """
         <h3>Definitions</h3>
         <p>For the purposes of this Privacy Policy:</p>
         <ul>
-            <li><strong>Application</strong> refers to Bhagavad Gita: Hindi & English, the software program provided by the Company.</li>
-            <li><strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in this Agreement) refers to Bhagavad Gita: Hindi & English.</li>
+            <li><strong>Application</strong> refers to <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong> (Android package <code>com.gita</code>), the software program provided by the Company.</li>
+            <li><strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in this Agreement) refers to <strong>JoiAmore</strong>, operated by lead developer <strong>Ravi Kovind</strong>, the Google Play developer account publishing <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong> (<code>com.gita</code>).</li>
             <li><strong>Country</strong> refers to: Karnataka, India</li>
             <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
             <li><strong>Service</strong> refers to the Application or the Website or both.</li>
             <li><strong>Service Provider</strong> means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies or individuals employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service or to assist the Company in analyzing how the Service is used.</li>
-            <li><strong>Website</strong> refers to Bhagavad Gita: Hindi & English, accessible from <a href="https://shrimadbhagavadgita.web.app/" target="_blank" rel="noopener">https://shrimadbhagavadgita.web.app/</a></li>
+            <li><strong>Website</strong> refers to <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong>, accessible from <a href="https://shrimadbhagavadgita.web.app/" target="_blank" rel="noopener">https://shrimadbhagavadgita.web.app/</a></li>
             <li><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</li>
         </ul>
 
@@ -184,10 +189,13 @@ const html = """
         <p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>
 
         <h2>Contact Us</h2>
-        <p>If you have any questions about this Privacy Policy, You can contact us:</p>
+        <p>If you have any questions about this Privacy Policy for <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong> (<code>com.gita</code>), you can contact <strong>JoiAmore / Ravi Kovind</strong>:</p>
 
         <ul>
-            <li>By email: <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a></li>
+            <li><strong>Developer / Publisher:</strong> JoiAmore (Ravi Kovind)</li>
+            <li><strong>Email:</strong> <a href="mailto:hey.ravikovind@gmail.com">hey.ravikovind@gmail.com</a></li>
+            <li><strong>Website:</strong> <a href="https://shrimadbhagavadgita.web.app/" target="_blank" rel="noopener">https://shrimadbhagavadgita.web.app/</a></li>
+            <li><strong>Location:</strong> Karnataka, India</li>
         </ul>
     </div>
 </body>

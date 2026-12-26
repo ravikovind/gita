@@ -93,7 +93,7 @@ const html = """
     <div class="container">
         <p class="last-updated">Last updated: December 26, 2026</p>
 
-        <p>Welcome to Bhagavad Gita: Hindi & English. By accessing or using our Service, you agree to be bound by these Terms and Conditions. Please read them carefully.</p>
+        <p>Welcome to <strong>Bhagavad Gita: Hindi, EN &amp; AI</strong> (<code>com.gita</code>), published by <strong>JoiAmore</strong> (Lead Developer: <strong>Ravi Kovind</strong>). By accessing or using our Service, you agree to be bound by these Terms and Conditions. Please read them carefully.</p>
 
         <h2>Acceptance of Terms</h2>
         <p>By downloading, installing, or using the Bhagavad Gita application, you accept and agree to be bound by these Terms and Conditions. If you do not agree with any part of these terms, you should not use our Service.</p>
