@@ -1,6 +1,6 @@
 # Branding & Store Graphics (`snap-x`)
 
-Generated using [`snap-x`](https://github.com/ravikovind/snap-x) from the source designs in `branding/designs/` with the app's warm saffron palette (`Mukta` + `Noto Sans Devanagari` fallback).
+Generated using [`ravikovind/snap-x`](https://github.com/ravikovind/snap-x) from the source designs in `branding/designs/` with the app's warm saffron palette (`Mukta` + `Noto Sans Devanagari` fallback).
 
 ## Re-render
 
@@ -14,7 +14,8 @@ snap-x render branding/designs/*.mjs --out branding/output
 | File | Size | Format | Use |
 | --- | --- | --- | --- |
 | `01-play-feature-graphic.png` | `1024×500` | `no alpha` | Google Play feature graphic |
-| `02-github-social-preview.png` | `1280×640` | PNG | GitHub repository social preview / README hero |
+| `02-github-social-preview.png` | `1280×640` | PNG | GitHub repository social preview |
+| `02-github-social-preview.svg` | `1280×640` | SVG | README hero banner (resolution-independent) |
 | `03-play-ss-01-read.png` | `1080×1920` | `no alpha` | Google Play phone screenshot 1 — 18 Chapters |
 | `04-play-ss-02-gita-ai.png` | `1080×1920` | `no alpha` | Google Play phone screenshot 2 — Ask Gita AI (RAG) |
 | `05-play-ss-03-voice.png` | `1080×1920` | `no alpha` | Google Play phone screenshot 3 — Read, Listen & Share |
