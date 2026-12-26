@@ -128,7 +128,6 @@ function loadReleaseNotes(dir, enabledLanguages) {
     if (!entry.startsWith('whatsnew-')) continue;
     const lang = entry.slice('whatsnew-'.length).trim();
     if (enabledLanguages.size > 0 && !enabledLanguages.has(lang)) {
-      console.log(`Skipping release note locale '${lang}' (not enabled in Play Store listings).`);
       continue;
     }
     const text = fs.readFileSync(path.join(dir, entry), 'utf8').trim();
@@ -150,7 +149,6 @@ async function main() {
   }
 
   const sa = JSON.parse(saRaw);
-  console.log(`Authenticating as ${sa.client_email} ...`);
   const token = await getAccessToken(sa);
   const jsonHeaders = {
     Authorization: `Bearer ${token}`,
@@ -164,12 +162,10 @@ async function main() {
     throw new Error(`Failed to create edit (${editRes.status}): ${editRes.text}`);
   }
   const editId = JSON.parse(editRes.text).id;
-  console.log(`Created Play edit: ${editId}`);
 
   try {
     // 2. Upload AAB
     const stat = fs.statSync(aabPath);
-    console.log(`Uploading ${aabPath} (${(stat.size / (1024 * 1024)).toFixed(2)} MiB) ...`);
     const uploadUrl = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${packageName}/edits/${editId}/bundles?uploadType=media`;
     const uploadRes = await request(
       'POST',
@@ -186,7 +182,6 @@ async function main() {
     }
     const bundle = JSON.parse(uploadRes.text);
     const newVersionCode = String(bundle.versionCode);
-    console.log(`Uploaded bundle versionCode=${newVersionCode}`);
 
     // 3. Read enabled listing languages (to avoid invalid locale errors)
     const enabledLanguages = new Set();
@@ -220,7 +215,6 @@ async function main() {
         for (const vc of requestedRetain) {
           if (existingCodes.has(vc)) {
             versionCodesSet.add(vc);
-            console.log(`Retaining legacy versionCode=${vc} on track '${track}' for upgrade path.`);
           }
         }
       }
@@ -239,9 +233,6 @@ async function main() {
     }
 
     // 5. Update track
-    console.log(
-      `Updating track '${track}' -> versionCodes=${JSON.stringify(versionCodes)}, status='${status}', releaseNotes=${releaseNotes.map((n) => n.language).join(',') || 'none'}`
-    );
     const putRes = await request(
       'PUT',
       `${baseUrl}/edits/${editId}/tracks/${encodeURIComponent(track)}`,
@@ -257,11 +248,9 @@ async function main() {
     if (validateRes.status < 200 || validateRes.status >= 300) {
       throw new Error(`Edit validation failed (${validateRes.status}): ${validateRes.text}`);
     }
-    console.log('Edit validation passed.');
 
     if (dryRun) {
       await request('DELETE', `${baseUrl}/edits/${editId}`, jsonHeaders);
-      console.log('DRY_RUN=true: edit deleted without committing.');
       return;
     }
 
@@ -270,7 +259,6 @@ async function main() {
     if (commitRes.status < 200 || commitRes.status >= 300) {
       throw new Error(`Failed to commit edit (${commitRes.status}): ${commitRes.text}`);
     }
-    console.log(`Successfully committed versionCode=${newVersionCode} to Play Store track '${track}'!`);
   } catch (err) {
     // Best-effort cleanup of abandoned edit
     await request('DELETE', `${baseUrl}/edits/${editId}`, jsonHeaders).catch(() => {});
