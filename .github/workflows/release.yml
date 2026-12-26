@@ -298,7 +298,7 @@ jobs:
           gh release upload "$TAG" dist/gita-linux-x64.tar.gz dist/*.apk --clobber
 
       - name: Upload to Google Play Store
-        if: ${{ inputs.publish_playstore != false }}
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_playstore
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
