@@ -33,7 +33,14 @@ class HybridRetriever {
       return bm25Results.take(topK).toList(growable: false);
     }
 
-    final vectorMatches = vector.search(queryEmbedding, topK: candidatePool);
+    final authorFilter = VectorRetriever.detectAuthorFilter(query);
+    final chapterFilter = Bm25Retriever.extractChapterReference(query);
+    final vectorMatches = vector.search(
+      queryEmbedding,
+      topK: candidatePool,
+      authorFilter: authorFilter,
+      chapterFilter: chapterFilter,
+    );
     final rrfScores = <String, double>{};
     final shlokaByKey = <String, RetrievedShloka>{};
 
@@ -44,15 +51,22 @@ class HybridRetriever {
       rrfScores[key] = (rrfScores[key] ?? 0.0) + (1.0 / (rrfK + i + 1));
     }
 
-    for (var i = 0; i < vectorMatches.length; i++) {
-      final match = vectorMatches[i];
+    // Track per-verse vector rank so multiple commentary chunks for one verse
+    // don't drown out other relevant verses.
+    final seenVectorVerses = <String>{};
+    var vectorRank = 0;
+    for (final match in vectorMatches) {
       final key = '${match.chapterNumber}.${match.verseNumber}';
+      if (match.verseNumber == 0 || !seenVectorVerses.add(key)) continue;
+      vectorRank++;
       final existing =
           shlokaByKey[key] ??
           bm25.getByReference(match.chapterNumber, match.verseNumber);
       if (existing != null) {
         shlokaByKey[key] = existing;
-        rrfScores[key] = (rrfScores[key] ?? 0.0) + (1.0 / (rrfK + i + 1));
+        final boost = authorFilter != null ? 1.5 : 1.0;
+        rrfScores[key] =
+            (rrfScores[key] ?? 0.0) + (boost / (rrfK + vectorRank));
       }
     }
 

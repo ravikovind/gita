@@ -188,4 +188,7 @@ parts/
 prime/
 stage/
 
+# Intermediate RAG chunk dump (rebuild with tool/build_chunks.py)
+gita/clean_chunks.jsonl
+
 

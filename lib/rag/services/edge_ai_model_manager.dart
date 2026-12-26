@@ -182,4 +182,78 @@ class EdgeAiModelManager {
     if (kIsWeb) return;
     await FlutterEdgeAi.uninstallModel(preset.id);
   }
+
+  /// Checks whether an ungated EmbeddingGemma GGUF embedder is installed.
+  Future<bool> isEmbedderInstalled(EdgeAiEmbedderPreset preset) async {
+    if (kIsWeb) return false;
+    return FlutterEdgeAi.isModelInstalled(preset.id);
+  }
+
+  /// Downloads & activates an EmbeddingGemma GGUF embedder via `LlamaEmbeddingBackend`.
+  Future<void> installEmbedder(
+    EdgeAiEmbedderPreset preset, {
+    void Function(int progressPercent)? onProgress,
+  }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'On-device embedding models are available on mobile & desktop apps.',
+      );
+    }
+    var installer = FlutterEdgeAi.installEmbedder().modelFromNetwork(
+      preset.url,
+    );
+    if (onProgress != null) {
+      installer = installer.withModelProgress(onProgress);
+    }
+    await installer.install();
+  }
+
+  Future<void> uninstallEmbedder(EdgeAiEmbedderPreset preset) async {
+    if (kIsWeb) return;
+    await FlutterEdgeAi.uninstallModel(preset.id);
+  }
+}
+
+/// Metadata for open, ungated EmbeddingGemma GGUF text embedding models.
+class EdgeAiEmbedderPreset {
+  const EdgeAiEmbedderPreset({
+    required this.id,
+    required this.displayName,
+    required this.description,
+    required this.url,
+    required this.approximateSize,
+    this.dimensions = 768,
+  });
+
+  final String id;
+  final String displayName;
+  final String description;
+  final String url;
+  final String approximateSize;
+  final int dimensions;
+
+  static const EdgeAiEmbedderPreset embeddingGemmaQ4 = EdgeAiEmbedderPreset(
+    id: 'embeddinggemma-300m-Q4_0.gguf',
+    displayName: 'EmbeddingGemma 300M (Q4_0, Light)',
+    description:
+        'Open ungated multilingual embedder (EN/HI/SA). Enables live hybrid vector search.',
+    url:
+        'https://huggingface.co/unsloth/embeddinggemma-300m-GGUF/resolve/main/embeddinggemma-300m-Q4_0.gguf',
+    approximateSize: '~190 MB',
+  );
+
+  static const EdgeAiEmbedderPreset embeddingGemmaQ8 = EdgeAiEmbedderPreset(
+    id: 'embeddinggemma-300M-Q8_0.gguf',
+    displayName: 'EmbeddingGemma 300M (Q8_0, Best Quality)',
+    description:
+        'High-precision multilingual embedder (EN/HI/SA) matching BF16 closely.',
+    url:
+        'https://huggingface.co/unsloth/embeddinggemma-300m-GGUF/resolve/main/embeddinggemma-300M-Q8_0.gguf',
+    approximateSize: '~315 MB',
+  );
+
+  static const List<EdgeAiEmbedderPreset> presets = <EdgeAiEmbedderPreset>[
+    embeddingGemmaQ8,
+    embeddingGemmaQ4,
+  ];
 }

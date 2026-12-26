@@ -7,7 +7,7 @@ import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 abstract class EmbeddingEngine {
   bool get isReady;
 
-  Future<Float32List?> embedQuery(String query);
+  Future<Float32List?> embedQuery(String query, {int? targetDimensions});
 }
 
 /// Fallback engine when no embedding model is installed.
@@ -18,10 +18,17 @@ class NoOpEmbeddingEngine implements EmbeddingEngine {
   bool get isReady => false;
 
   @override
-  Future<Float32List?> embedQuery(String query) async => null;
+  Future<Float32List?> embedQuery(
+    String query, {
+    int? targetDimensions,
+  }) async =>
+      null;
 }
 
-/// On-device embedding engine backed by `flutter_edge_ai`.
+/// On-device embedding engine backed by `flutter_edge_ai` (`LlamaEmbeddingBackend`).
+///
+/// Supports Matryoshka (MRL) truncation via [targetDimensions] so a 768d
+/// EmbeddingGemma query vector can seamlessly match a 512d or 256d index.
 class EdgeAiEmbeddingEngine implements EmbeddingEngine {
   const EdgeAiEmbeddingEngine();
 
@@ -29,7 +36,10 @@ class EdgeAiEmbeddingEngine implements EmbeddingEngine {
   bool get isReady => FlutterEdgeAi.hasActiveEmbedder();
 
   @override
-  Future<Float32List?> embedQuery(String query) async {
+  Future<Float32List?> embedQuery(
+    String query, {
+    int? targetDimensions,
+  }) async {
     if (!isReady) return null;
     final embedder = await FlutterEdgeAi.getActiveEmbedder();
     try {
@@ -37,6 +47,11 @@ class EdgeAiEmbeddingEngine implements EmbeddingEngine {
         EmbeddingInput.text(query),
         taskType: TaskType.retrievalQuery,
       );
+      if (targetDimensions != null &&
+          targetDimensions > 0 &&
+          targetDimensions < raw.length) {
+        return _l2Normalize(raw.sublist(0, targetDimensions));
+      }
       return _l2Normalize(raw);
     } finally {
       await embedder.close();

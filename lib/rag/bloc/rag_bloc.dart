@@ -12,7 +12,9 @@ import 'package:gita/rag/services/edge_ai_model_manager.dart';
 import 'package:gita/rag/services/embedding_engine.dart';
 import 'package:gita/rag/services/hybrid_retriever.dart';
 import 'package:gita/rag/services/llm_engine.dart';
+import 'package:gita/rag/services/rag_guardrails.dart';
 import 'package:gita/rag/services/rag_prompt_builder.dart';
+import 'package:gita/rag/services/semantic_cache.dart';
 import 'package:gita/rag/services/vector_retriever.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
@@ -125,11 +127,14 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
 
   Future<void> _tryLoadVectorAsset() async {
     if (_vector.isLoaded) return;
-    try {
-      final data = await rootBundle.load('gita/embeddings.bin');
-      _vector.loadFromBytes(Uint8List.sublistView(data));
-    } catch (_) {
-      // Optional asset: falls back cleanly to BM25 when not yet generated.
+    for (final path in const ['gita/embeddings_v2.bin', 'gita/embeddings.bin']) {
+      try {
+        final data = await rootBundle.load(path);
+        _vector.loadFromBytes(Uint8List.sublistView(data));
+        return;
+      } catch (_) {
+        // Try next available embeddings binary format.
+      }
     }
   }
 
@@ -144,16 +149,60 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       question,
       fallback: event.languageCode,
     );
+
+    // Input guardrails: crisis helpline, prompt-injection defense, length cap.
+    final block = RagGuardrails.checkInput(
+      question,
+      languageCode: effectiveLang,
+    );
+    if (block != null) {
+      final finalMessages = <RagMessage>[
+        ...updatedMessages,
+        RagMessage(
+          isUser: false,
+          text: block.message,
+          retrievalMs: 0,
+          generationMs: 0,
+        ),
+      ];
+      final saved = _upsertSession(
+        sessions: state.sessions,
+        activeId: state.activeSessionId,
+        messages: finalMessages,
+      );
+      emit(
+        state.copyWith(
+          messages: finalMessages,
+          sessions: saved.$1,
+          activeSessionId: saved.$2,
+          error: null,
+        ),
+      );
+      return;
+    }
+
     final history = _extractRecentHistory(state.messages, limit: 3);
-    final cacheKey = _cacheKey(
+    final isRetrievalMode = _engine.name == 'Retrieval Mode';
+    final isFollowUp = !isRetrievalMode &&
+        history.isNotEmpty &&
+        _looksLikeFollowUp(question);
+    final prevQ = isFollowUp ? history.last.question : '';
+    final scope = SemanticCache.scopePrefix(
       engineName: _engine.name,
       languageCode: effectiveLang,
-      style: state.answerStyle,
-      history: history,
+      styleName: state.answerStyle.name,
+      previousQuestion: prevQ,
+    );
+    final cacheKey = '$scope${question.toLowerCase()}';
+
+    // Check exact + token-based semantic cache immediately (zero compute).
+    final earlyHit = SemanticCache.lookup(
+      cache: state.answerCache,
+      scopePrefix: scope,
       question: question,
     );
-    final cached = state.answerCache[cacheKey];
-    if (cached != null) {
+    if (earlyHit != null) {
+      final cached = earlyHit.entry;
       final citations = _resolveCitations(cached.refs);
       final finalMessages = <RagMessage>[
         ...updatedMessages,
@@ -200,14 +249,65 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
 
     try {
       final retrievalWatch = Stopwatch()..start();
-      final retrievalQuery = history.isNotEmpty && question.split(' ').length <= 4
-          ? '${history.last.question} $question'
-          : question;
+      // Only rewrite with previous question on genuine follow-ups (and never
+      // in Retrieval Mode, where mixing old queries repeats stale verses and
+      // lets off-topic questions bypass the abstention guardrail).
+      final retrievalQuery =
+          isFollowUp ? '${history.last.question} $question' : question;
       Float32List? queryEmbedding;
-      if (_vector.isLoaded && _embeddingEngine.isReady) {
-        queryEmbedding = await _embeddingEngine.embedQuery(retrievalQuery);
+      // Golden rule: only compare query vectors against an index built with the
+      // same embedding model family (never mix Granite with EmbeddingGemma).
+      final compatibleIndex = _vector.modelId != null &&
+          _vector.modelId!.toLowerCase().contains('embeddinggemma');
+      if (_vector.isLoaded && compatibleIndex && _embeddingEngine.isReady) {
+        final rawVec = await _embeddingEngine.embedQuery(
+          retrievalQuery,
+          targetDimensions: _vector.dimensions,
+        );
+        if (rawVec != null && rawVec.length == _vector.dimensions) {
+          queryEmbedding = rawVec;
+        }
       }
-      final topK = _engine.name == 'Retrieval Mode' ? 4 : 2;
+
+      // Check vector semantic cache once queryEmbedding is available.
+      if (queryEmbedding != null) {
+        final vectorHit = SemanticCache.lookup(
+          cache: state.answerCache,
+          scopePrefix: scope,
+          question: question,
+          queryEmbedding: queryEmbedding,
+        );
+        if (vectorHit != null) {
+          final cached = vectorHit.entry;
+          final citations = _resolveCitations(cached.refs);
+          streamingMessages[assistantIndex] = RagMessage(
+            isUser: false,
+            text: cached.answer,
+            citations: citations,
+            citationRefs: cached.refs,
+            retrievalMs: retrievalWatch.elapsedMilliseconds,
+            generationMs: 0,
+          );
+          final saved = _upsertSession(
+            sessions: state.sessions,
+            activeId: state.activeSessionId,
+            messages: streamingMessages,
+          );
+          emit(
+            state.copyWith(
+              isGenerating: false,
+              streamingText: '',
+              messages: List<RagMessage>.of(streamingMessages),
+              sessions: saved.$1,
+              activeSessionId: saved.$2,
+            ),
+          );
+          return;
+        }
+      }
+      final topK = _engine.name == 'Retrieval Mode'
+          ? 4
+          : (state.answerStyle == RagAnswerStyle.detailed ? 4 : 3);
       final retrieved = _hybrid.search(
         retrievalQuery,
         queryEmbedding: queryEmbedding,
@@ -215,6 +315,40 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       );
       retrievalWatch.stop();
       final retrievalMs = retrievalWatch.elapsedMilliseconds;
+
+      // Low-confidence abstention guardrail (avoid feeding weak matches to LLM).
+      final usingRrf = queryEmbedding != null && _vector.isLoaded;
+      final queryTokenCount = Bm25Retriever.tokenize(retrievalQuery).toSet().length;
+      if (!RagGuardrails.hasSufficientContext(
+        retrieved,
+        isRrfScore: usingRrf,
+        queryTokenCount: queryTokenCount,
+      )) {
+        final abstainText = RagGuardrails.abstentionMessage(
+          languageCode: effectiveLang,
+        );
+        streamingMessages[assistantIndex] = RagMessage(
+          isUser: false,
+          text: abstainText,
+          retrievalMs: retrievalMs,
+          generationMs: 0,
+        );
+        final saved = _upsertSession(
+          sessions: state.sessions,
+          activeId: state.activeSessionId,
+          messages: streamingMessages,
+        );
+        emit(
+          state.copyWith(
+            isGenerating: false,
+            streamingText: '',
+            messages: List<RagMessage>.of(streamingMessages),
+            sessions: saved.$1,
+            activeSessionId: saved.$2,
+          ),
+        );
+        return;
+      }
 
       streamingMessages[assistantIndex] = RagMessage(
         isUser: false,
@@ -254,9 +388,17 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       final refs = retrieved
           .map((r) => '${r.chapterNumber}.${r.shloka.verseNumber ?? 0}')
           .toList(growable: false);
+      final rawAnswer = buffer.toString();
+      final finalAnswer = _engine.name == 'Retrieval Mode'
+          ? rawAnswer
+          : RagGuardrails.applyCitationNote(
+              rawAnswer,
+              retrieved,
+              languageCode: effectiveLang,
+            );
       streamingMessages[assistantIndex] = RagMessage(
         isUser: false,
-        text: buffer.toString(),
+        text: finalAnswer,
         citations: retrieved,
         citationRefs: refs,
         retrievalMs: retrievalMs,
@@ -269,8 +411,10 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         state.answerCache,
         cacheKey,
         CachedRagEntry(
-          answer: buffer.toString(),
+          answer: finalAnswer,
           refs: refs,
+          question: question,
+          embedding: queryEmbedding?.toList(growable: false),
           retrievalMs: retrievalMs,
           generationMs: generationMs,
         ),
@@ -324,10 +468,70 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       return 'hi';
     }
     if (RegExp(r'[a-zA-Z]').hasMatch(question)) {
+      final words = RegExp(r'[a-z]+')
+          .allMatches(question.toLowerCase())
+          .map((m) => m.group(0)!)
+          .toList();
+      final hits = words.where(_hinglishMarkers.contains).length;
+      if (hits >= 2 || (hits == 1 && words.length <= 4)) {
+        return 'hinglish';
+      }
       return 'en';
     }
     return fallback;
   }
+
+  static bool _looksLikeFollowUp(String question) {
+    final words = question.trim().split(RegExp(r'\s+'));
+    if (words.length > 8) return false;
+    final low = question.toLowerCase();
+    // Require an explicit pronoun or continuation cue so short standalone
+    // off-topic queries (like "best pizza recipe") never inherit old history.
+    return RegExp(
+      r'\b(that|this|it|they|them|he|she|more|else|again|simply|simple|'
+      r'example|detail|elaborate|explain|meaning|why|how\s+so|what\s+about|'
+      r'iska|uska|isse|usse|aur|phir|samjhao|matlab|fir)\b',
+    ).hasMatch(low);
+  }
+
+  static const Set<String> _hinglishMarkers = <String>{
+    'kya',
+    'kaise',
+    'kyun',
+    'kyu',
+    'kaun',
+    'kab',
+    'kahan',
+    'hai',
+    'hain',
+    'tha',
+    'thi',
+    'hota',
+    'hoti',
+    'kare',
+    'karna',
+    'karu',
+    'batao',
+    'samjhao',
+    'mujhe',
+    'mera',
+    'meri',
+    'mere',
+    'apna',
+    'nahi',
+    'nhi',
+    'krodh',
+    'gussa',
+    'dar',
+    'shanti',
+    'gyan',
+    'yuddh',
+    'lag',
+    'raha',
+    'rahi',
+    'matlab',
+    'mein',
+  };
 
   static List<RagHistoryTurn> _extractRecentHistory(
     List<RagMessage> messages, {
@@ -337,26 +541,19 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     for (var i = 0; i + 1 < messages.length; i++) {
       final userMsg = messages[i];
       final assistantMsg = messages[i + 1];
+      // Skip guardrail/abstention replies (they carry no citations) so blocked
+      // turns never pollute future retrieval or LLM conversation context.
       if (userMsg.isUser &&
           !assistantMsg.isUser &&
-          assistantMsg.text.trim().isNotEmpty) {
+          assistantMsg.text.trim().isNotEmpty &&
+          (assistantMsg.citations.isNotEmpty ||
+              assistantMsg.citationRefs.isNotEmpty)) {
         turns.add((question: userMsg.text, answer: assistantMsg.text));
         i++;
       }
     }
     if (turns.length <= limit) return turns;
     return turns.sublist(turns.length - limit);
-  }
-
-  static String _cacheKey({
-    required String engineName,
-    required String languageCode,
-    required RagAnswerStyle style,
-    required List<RagHistoryTurn> history,
-    required String question,
-  }) {
-    final prevQ = history.isEmpty ? '' : history.last.question.toLowerCase();
-    return '$engineName|$languageCode|${style.name}|$prevQ|${question.toLowerCase()}';
   }
 
   static Map<String, CachedRagEntry> _putCache(

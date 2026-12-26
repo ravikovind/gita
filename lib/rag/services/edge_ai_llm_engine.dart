@@ -11,8 +11,8 @@ import 'package:gita/rag/services/llm_engine.dart';
 class EdgeAiLlmEngine implements LlmEngine {
   EdgeAiLlmEngine({
     this.modelLabel = 'Local LLM',
-    this.maxTokens = 1536,
-    this.maxOutputTokens = 320,
+    this.maxTokens = 2048,
+    this.maxOutputTokens = 384,
   });
 
   final String modelLabel;
@@ -64,10 +64,42 @@ class EdgeAiLlmEngine implements LlmEngine {
     await chat.addQueryChunk(
       Message.text(text: prompt, isUser: true),
     );
+    var insideThink = false;
+    var pending = '';
     await for (final response in chat.generateChatResponseAsync()) {
-      if (response is TextResponse) {
-        yield response.token;
+      if (response is! TextResponse) continue;
+      pending += response.token;
+
+      while (pending.isNotEmpty) {
+        if (insideThink) {
+          final endIdx = pending.indexOf('</think>');
+          if (endIdx == -1) {
+            pending = '';
+            break;
+          }
+          pending = pending.substring(endIdx + '</think>'.length);
+          insideThink = false;
+          continue;
+        }
+        final startIdx = pending.indexOf('<think>');
+        if (startIdx == -1) {
+          // Hold back a short suffix in case "<think>" splits across chunks.
+          const holdback = 7;
+          if (pending.length > holdback) {
+            yield pending.substring(0, pending.length - holdback);
+            pending = pending.substring(pending.length - holdback);
+          }
+          break;
+        }
+        if (startIdx > 0) {
+          yield pending.substring(0, startIdx);
+        }
+        pending = pending.substring(startIdx + '<think>'.length);
+        insideThink = true;
       }
+    }
+    if (!insideThink && pending.isNotEmpty) {
+      yield pending;
     }
   }
 }

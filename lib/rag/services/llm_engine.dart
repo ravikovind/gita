@@ -1,4 +1,5 @@
 import 'package:gita/rag/models/retrieved_shloka.dart';
+import 'package:gita/rag/services/rag_prompt_builder.dart';
 
 /// Abstraction for local answer generation backends.
 ///
@@ -45,6 +46,20 @@ class RetrievalOnlyEngine implements LlmEngine {
     }
 
     final buffer = StringBuffer();
+    final questionMatch = RegExp(
+      r'^Current Question:\s*(.+)$',
+      multiLine: true,
+    ).firstMatch(prompt);
+    final rawQuestion = questionMatch?.group(1)?.trim() ?? '';
+    final glossaryFacts = rawQuestion.isEmpty
+        ? const <String>[]
+        : RagPromptBuilder.matchGlossaryFacts(rawQuestion);
+    if (glossaryFacts.isNotEmpty) {
+      for (final fact in glossaryFacts) {
+        buffer.writeln(fact);
+      }
+      buffer.writeln();
+    }
     buffer.writeln(
       languageCode == 'hi'
           ? 'यहाँ सबसे प्रासंगिक श्लोक दिए गए हैं:'
@@ -54,15 +69,43 @@ class RetrievalOnlyEngine implements LlmEngine {
 
     for (final item in retrieved) {
       final s = item.shloka;
-      final meaning = languageCode == 'hi'
-          ? (s.htsrsd ?? s.htstma ?? s.etsga ?? '')
-          : (s.etsga ?? s.etssa ?? s.englishmeaning ?? '');
+      final rawMeaning = languageCode == 'hi'
+          ? (s.htstma ?? s.htsrsd ?? s.etssa ?? s.etsga ?? '')
+          : (s.etssa ?? s.etsga ?? s.englishmeaning ?? '');
+      final meaning = _cleanDisplayText(rawMeaning, languageCode: languageCode);
       buffer
         ..writeln('• ${item.citation} — ${item.chapterName}')
-        ..writeln(meaning.trim())
+        ..writeln(meaning)
         ..writeln();
     }
 
     yield buffer.toString().trimRight();
+  }
+
+  static String _cleanDisplayText(
+    String text, {
+    required String languageCode,
+  }) {
+    var out = text.replaceAll('\u00a0', ' ').replaceAll(RegExp(r'\s*\n\s*'), ' ').trim();
+    // Strip leading verse markers like "।।2.60।।" or "2.60.".
+    out = out.replaceFirst(
+      RegExp(r'^[।॥]+\s*\d{1,2}\s*[.।]\s*\d{1,2}\s*[।॥]*\s*'),
+      '',
+    );
+    out = out.replaceFirst(RegExp(r'^\d{1,2}\s*\.\s*\d{1,2}\.?\s*'), '');
+    if (languageCode == 'hi') {
+      // Remove legacy font '?' used as comma/pause between Hindi clauses.
+      out = out.replaceAllMapped(
+        RegExp(r'([\u0900-\u097f])\?(?=\s+[\u0900-\u097f])'),
+        (m) => '${m.group(1)},',
+      );
+      out = out.replaceFirst(RegExp(r'[।॥]+\s*$'), '।');
+    } else {
+      out = out
+          .replaceAll(RegExp(r'\bexellent\b'), 'excellent')
+          .replaceAll(RegExp(r'\bunconered\b'), 'unconquered')
+          .replaceAll(RegExp(r'\bconered\b'), 'conquered');
+    }
+    return out.trim();
   }
 }

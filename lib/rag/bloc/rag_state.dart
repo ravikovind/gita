@@ -136,12 +136,16 @@ class CachedRagEntry extends Equatable {
   const CachedRagEntry({
     required this.answer,
     required this.refs,
+    this.question,
+    this.embedding,
     this.retrievalMs,
     this.generationMs,
   });
 
   final String answer;
   final List<String> refs;
+  final String? question;
+  final List<double>? embedding;
   final int? retrievalMs;
   final int? generationMs;
 
@@ -151,6 +155,10 @@ class CachedRagEntry extends Equatable {
                 ?.map((e) => e.toString())
                 .toList() ??
             const <String>[],
+        question: json['question'] as String?,
+        embedding: (json['embedding'] as List<dynamic>?)
+            ?.map((e) => (e as num).toDouble())
+            .toList(growable: false),
         retrievalMs: json['retrievalMs'] as int?,
         generationMs: json['generationMs'] as int?,
       );
@@ -158,12 +166,21 @@ class CachedRagEntry extends Equatable {
   Map<String, dynamic> toJson() => {
         'answer': answer,
         'refs': refs,
+        if (question != null) 'question': question,
+        if (embedding != null) 'embedding': embedding,
         if (retrievalMs != null) 'retrievalMs': retrievalMs,
         if (generationMs != null) 'generationMs': generationMs,
       };
 
   @override
-  List<Object?> get props => [answer, refs, retrievalMs, generationMs];
+  List<Object?> get props => [
+        answer,
+        refs,
+        question,
+        embedding,
+        retrievalMs,
+        generationMs,
+      ];
 }
 
 class RagState extends Equatable {

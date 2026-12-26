@@ -112,6 +112,9 @@ Future<void> _initEdgeAi() async {
         LlamaEngineProvider(),
         LiteRtLmEngine(),
       ],
+      embeddingBackends: const [
+        LlamaEmbeddingBackend(),
+      ],
     );
   } catch (_) {}
 }

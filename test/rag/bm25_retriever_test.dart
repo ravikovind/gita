@@ -95,7 +95,7 @@ void main() {
         languageCode: 'en',
       );
 
-      expect(prompt, contains('[BG 2.47]'));
+      expect(prompt, contains('[BG 2.47 • Sankhya Yoga]'));
       expect(prompt, contains('Your right is to work only'));
       expect(prompt, contains('What is Karma Yoga?'));
       expect(prompt, contains('Respond in clear English.'));

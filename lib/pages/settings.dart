@@ -317,6 +317,7 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
             const _LocalAiSettingsTile(),
+            const _SemanticEmbedderTile(),
             ListTile(
               title: Text(
                 AppLocalizations.of(context)?.about ?? "About",
@@ -761,6 +762,203 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
           ],
         );
       },
+    );
+  }
+}
+
+class _SemanticEmbedderTile extends StatefulWidget {
+  const _SemanticEmbedderTile();
+
+  @override
+  State<_SemanticEmbedderTile> createState() => _SemanticEmbedderTileState();
+}
+
+class _SemanticEmbedderTileState extends State<_SemanticEmbedderTile> {
+  final EdgeAiModelManager _manager = const EdgeAiModelManager();
+  final Map<String, bool> _installedMap = <String, bool>{};
+  String? _downloadingId;
+  int _progress = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      _refreshInstalled();
+    }
+  }
+
+  Future<void> _refreshInstalled() async {
+    final next = <String, bool>{};
+    for (final preset in EdgeAiEmbedderPreset.presets) {
+      try {
+        next[preset.id] = await _manager.isEmbedderInstalled(preset);
+      } catch (_) {
+        next[preset.id] = false;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _installedMap
+        ..clear()
+        ..addAll(next);
+    });
+  }
+
+  Future<void> _download(EdgeAiEmbedderPreset preset) async {
+    if (_downloadingId != null) return;
+    setState(() {
+      _downloadingId = preset.id;
+      _progress = 0;
+      _error = null;
+    });
+    try {
+      await _manager.installEmbedder(
+        preset,
+        onProgress: (pct) {
+          if (mounted) setState(() => _progress = pct);
+        },
+      );
+      await _refreshInstalled();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Download failed: $e');
+    } finally {
+      if (mounted) setState(() => _downloadingId = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb) return const SizedBox.shrink();
+    final colors = Theme.of(context).colorScheme;
+    final hasAnyInstalled = _installedMap.values.any((v) => v);
+
+    return ExpansionTile(
+      title: const Text('Smart Semantic Search (EmbeddingGemma)'),
+      subtitle: Text(
+        _downloadingId != null
+            ? 'Downloading... $_progress%'
+            : hasAnyInstalled
+                ? 'Installed • Hybrid BM25 + Vector Search'
+                : 'Optional ungated GGUF embedder (no token needed)',
+      ),
+      childrenPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      children: [
+        ...EdgeAiEmbedderPreset.presets.map((preset) {
+          final isInstalled = _installedMap[preset.id] ?? false;
+          final isThisDownloading = _downloadingId == preset.id;
+          return Card(
+            margin: const EdgeInsets.only(bottom: 10),
+            elevation: 0,
+            color: isInstalled
+                ? colors.primaryContainer.withValues(alpha: 0.4)
+                : colors.surfaceContainerHighest.withValues(alpha: 0.5),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          preset.displayName,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${preset.approximateSize} • ${preset.dimensions}d',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    preset.description,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 10),
+                  if (isThisDownloading) ...[
+                    LinearProgressIndicator(value: _progress / 100.0),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Downloading... $_progress%',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ] else if (!isInstalled) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: _downloadingId != null
+                            ? null
+                            : () => _download(preset),
+                        icon: const Icon(LucideIcons.download, size: 16),
+                        label: Text('Download ${preset.approximateSize}'),
+                      ),
+                    ),
+                  ] else ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Icon(
+                                LucideIcons.check,
+                                size: 16,
+                                color: colors.primary,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Installed',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(color: colors.primary),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete ${preset.approximateSize}',
+                          onPressed: () async {
+                            await _manager.uninstallEmbedder(preset);
+                            await _refreshInstalled();
+                          },
+                          icon: Icon(
+                            LucideIcons.trash,
+                            size: 18,
+                            color: colors.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }),
+        if (_error != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _error!,
+            style: TextStyle(color: colors.error),
+          ),
+        ],
+      ],
     );
   }
 }
