@@ -1,11 +1,11 @@
 {
-    "name": "श्रीमद् भगवद् गीता | Bhagavad Gita",
+    "name": "श्रीमद् भगवद् गीता | Bhagavad Gita: Hindi, EN & AI",
     "short_name": "Bhagavad Gita",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FF9933",
     "theme_color": "#FF9933",
-    "description": "श्रीमद् भगवद् गीता [Gita - The Song of The Lord]",
+    "description": "Bhagavad Gita in Hindi, English & Sanskrit with offline Gita AI (RAG) and voice.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

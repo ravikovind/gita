@@ -57,7 +57,13 @@ Future<void> _initHydratedStorage() async {
     return;
   }
 
-  final dirPath = (await getApplicationDocumentsDirectory()).path;
+  final dir = defaultTargetPlatform == TargetPlatform.linux
+      ? await getApplicationSupportDirectory()
+      : await getApplicationDocumentsDirectory();
+  if (!await dir.exists()) {
+    await dir.create(recursive: true);
+  }
+  final dirPath = dir.path;
   try {
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory: HydratedStorageDirectory(dirPath),

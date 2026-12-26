@@ -182,4 +182,10 @@ lib/core/environments/
 # Android Kotlin cache
 android/.kotlin/
 
+# Snapcraft build outputs
+*.snap
+parts/
+prime/
+stage/
+
 

@@ -93,7 +93,7 @@ class DownloadPage extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Bhagavad Gita: Hindi & English',
+                            'Bhagavad Gita: Hindi, EN & AI',
                             textAlign: TextAlign.center,
                             style: Theme.of(context)
                                 .textTheme
@@ -177,6 +177,73 @@ class DownloadPage extends StatelessWidget {
                     },
                   ),
 
+                  const SizedBox(height: 16),
+
+                  // Linux Snap Card
+                  _PlatformCard(
+                    icon: LucideIcons.terminal,
+                    title: 'Linux',
+                    subtitle: 'Snap Store (Ubuntu, Pop!_OS & more)',
+                    description:
+                        'Native desktop app with offline Gita AI (llama.cpp & LiteRT-LM)',
+                    buttonText: 'Get on Snap Store',
+                    buttonIcon: LucideIcons.download,
+                    live: true,
+                    onTap: () async {
+                      final uri = Uri.parse('https://snapcraft.io/gita');
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // macOS Card
+                  _PlatformCard(
+                    icon: LucideIcons.laptop,
+                    title: 'macOS',
+                    subtitle: 'macOS 14.0+ (GitHub Release)',
+                    description:
+                        'Native Mac build with offline Gita AI (unsigned; Right-click → Open)',
+                    buttonText: 'Download from GitHub',
+                    buttonIcon: LucideIcons.download,
+                    live: true,
+                    onTap: () async {
+                      final uri = Uri.parse(
+                        'https://github.com/ravikovind/gita/releases/latest/download/gita-macos.zip',
+                      );
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Windows Card
+                  _PlatformCard(
+                    icon: LucideIcons.monitor,
+                    title: 'Windows',
+                    subtitle: 'Windows x64 (GitHub Release)',
+                    description:
+                        'Native Windows build with offline Gita AI',
+                    buttonText: 'Download from GitHub',
+                    buttonIcon: LucideIcons.download,
+                    live: true,
+                    onTap: () async {
+                      final uri = Uri.parse(
+                        'https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip',
+                      );
+                      await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: 32),
 
                   // Coming Soon Section
@@ -196,41 +263,9 @@ class DownloadPage extends StatelessWidget {
                   // iOS Card
                   _PlatformCard(
                     icon: LucideIcons.apple,
-                    title: 'iOS, iPadOS & watchOS',
-                    subtitle: 'iPhone, iPad & Apple Watch',
+                    title: 'iOS & iPadOS',
+                    subtitle: 'iPhone & iPad',
                     description: 'Available soon on the App Store',
-                    buttonText: 'Notify Me',
-                    buttonIcon: LucideIcons.bell,
-                    live: false,
-                    onTap: () => context.pushNamed(
-                      kContactUsRoute,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // macOS Card
-                  _PlatformCard(
-                    icon: LucideIcons.laptop,
-                    title: 'macOS',
-                    subtitle: 'Mac computers',
-                    description: 'Native Mac application coming soon',
-                    buttonText: 'Notify Me',
-                    buttonIcon: LucideIcons.bell,
-                    live: false,
-                    onTap: () => context.pushNamed(
-                      kContactUsRoute,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Windows Card
-                  _PlatformCard(
-                    icon: LucideIcons.monitor,
-                    title: 'Windows',
-                    subtitle: 'Desktop & Tablet',
-                    description: 'Windows application in development',
                     buttonText: 'Notify Me',
                     buttonIcon: LucideIcons.bell,
                     live: false,

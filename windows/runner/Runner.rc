@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Ravi Kovind" "\0"
-            VALUE "FileDescription", "Gita" "\0"
+            VALUE "FileDescription", "Bhagavad Gita: Hindi, EN & AI" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "Gita" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 Ravi Kovind. All rights reserved." "\0"
             VALUE "OriginalFilename", "gita.exe" "\0"
-            VALUE "ProductName", "Gita" "\0"
+            VALUE "ProductName", "Bhagavad Gita: Hindi, EN & AI" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

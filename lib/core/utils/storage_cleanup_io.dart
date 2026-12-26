@@ -4,8 +4,10 @@ import 'dart:io';
 Future<void> clearCorruptedHydratedBox(String directoryPath) async {
   for (final name in ['hydrated_box.hive', 'hydrated_box.lock']) {
     final file = File('$directoryPath/$name');
-    if (await file.exists()) {
-      await file.delete();
-    }
+    try {
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {}
   }
 }

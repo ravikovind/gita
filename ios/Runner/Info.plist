@@ -47,5 +47,9 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Used to let you ask questions to Gita AI with your voice.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Used to convert your spoken questions into text for Gita AI.</string>
 	</dict>
 </plist>

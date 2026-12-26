@@ -28,3 +28,4 @@ snap-x render branding/designs/*.mjs --out branding/output
 | `12-desktop-ss-01-read.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 1 — 18 Chapters |
 | `13-desktop-ss-02-gita-ai.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 2 — Ask Gita AI |
 | `14-desktop-ss-03-shloka.png` | `1920×1080` | `no alpha` | Android TV / Tablet / Desktop screenshot 3 — Shloka & TTS |
+| `15-snap-banner.png` | `2160×720` | `no alpha` | Snap Store featured banner (`3:1`) |

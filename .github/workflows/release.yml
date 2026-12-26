@@ -21,6 +21,11 @@ on:
         required: true
         default: true
         type: boolean
+      publish_snap:
+        description: 'Upload Snap package to Snap Store'
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -206,12 +211,12 @@ jobs:
           fi
           gh release upload "$TAG" gita-macos.zip --clobber
 
-  # Job 4: Linux + Android APK (GitHub Release) + Android AAB (Play Store)
+  # Job 4: Linux (Release + Snap Store) + Android APK (GitHub Release) + Android AAB (Play Store)
   linux-android:
-    name: Linux + Android (Release & Play Store)
+    name: Linux (Snap) + Android (Release & Play Store)
     needs: check-version
     if: needs.check-version.outputs.should_release == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: write
@@ -248,11 +253,20 @@ jobs:
       - name: Build Linux release
         run: flutter build linux --release
 
-      - name: Package Linux release & reclaim build space
+      - name: Package Linux release
         run: |
           mkdir -p dist
           tar -czvf dist/gita-linux-x64.tar.gz -C build/linux/x64/release/bundle .
-          rm -rf build/linux
+
+      - name: Pack Snap package (core24)
+        env:
+          VERSION: ${{ needs.check-version.outputs.version }}
+        run: |
+          sudo apt-get install -y snapd
+          sudo snap install snapcraft --classic
+          sed -i "s/^version:.*/version: \"$VERSION\"/" snap/snapcraft.yaml
+          sudo snapcraft pack --destructive-mode --output "dist/gita_${VERSION}_amd64.snap"
+          sudo rm -rf build/linux parts prime stage
 
       # 2. Android Signing + AAB + APK (OOM-safe Gradle settings)
       - name: Remove local JDK pin if present
@@ -296,18 +310,32 @@ jobs:
           name: gita-linux-android
           path: |
             dist/gita-linux-x64.tar.gz
+            dist/*.snap
             dist/*.apk
             build/app/outputs/bundle/release/app-release.aab
 
-      - name: Publish Linux & Android APK to GitHub Release
+      - name: Publish Linux, Snap & Android APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check-version.outputs.version }}
         run: |
-          TAG="v${{ needs.check-version.outputs.version }}"
+          TAG="v${VERSION}"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --generate-notes || true
           fi
-          gh release upload "$TAG" dist/gita-linux-x64.tar.gz dist/*.apk --clobber
+          gh release upload "$TAG" dist/gita-linux-x64.tar.gz dist/*.snap dist/*.apk --clobber
+
+      - name: Upload to Snap Store
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_snap
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          VERSION: ${{ needs.check-version.outputs.version }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "SNAPCRAFT_STORE_CREDENTIALS not set; skipping Snap Store upload."
+            exit 0
+          fi
+          snapcraft upload --release=stable "dist/gita_${VERSION}_amd64.snap"
 
       - name: Upload to Google Play Store
         if: github.event_name != 'workflow_dispatch' || inputs.publish_playstore

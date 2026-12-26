@@ -13,7 +13,7 @@ package_rename_config:
     package_name: # (String) The product bundle identifier of the ios app
 
   linux:
-    app_name: Gita
+    app_name: "Bhagavad Gita: Hindi, EN & AI"
     package_name: com.gita
     exe_name: gita
 
@@ -28,7 +28,7 @@ package_rename_config:
     description: # (String) The description of the web app and PWA
 
   windows:
-    app_name: Gita
+    app_name: "Bhagavad Gita: Hindi, EN & AI"
     organization: Ravi Kovind
     copyright_notice: Copyright (C) 2026 Ravi Kovind. All rights reserved.
     exe_name: gita

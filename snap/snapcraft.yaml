@@ -1,17 +1,24 @@
 name: gita
-version: 25.1.0
-summary: श्रीमद् भगवद् गीता
-description: श्रीमद् भगवद् गीता [Srimad Bhagavad Gita - The Song of The Lord].
+title: "Bhagavad Gita: Hindi, EN & AI"
+version: "25.1.0"
+summary: "Bhagavad Gita in Hindi, English & Sanskrit with offline Gita AI (RAG)."
+description: |
+  Read all 18 chapters and 701 shlokas of the Srimad Bhagavad Gita in
+  Sanskrit, Hindi, and English with meanings, commentary, and offline
+  on-device Gita AI (RAG) backed by llama.cpp and LiteRT-LM.
+
+  Published by JoiAmore (Ravi Kovind).
+
+license: MIT
+icon: snap/gui/gita.png
+website: https://shrimadbhagavadgita.web.app/
+source-code: https://github.com/ravikovind/gita
+issues: https://github.com/ravikovind/gita/issues
+contact: mailto:hey.ravikovind@gmail.com
 
 confinement: strict
-base: core22
+base: core24
 grade: stable
-
-slots:
-  dbus-gita:
-    interface: dbus
-    bus: session
-    name: com.gita
 
 apps:
   gita:
@@ -19,11 +26,10 @@ apps:
     extensions: [gnome]
     plugs:
       - network
-    slots:
-      - dbus-gita
 
 parts:
   gita:
-    source: .
-    plugin: flutter
-    flutter-target: lib/main.dart
+    plugin: dump
+    source: build/linux/x64/release/bundle
+    stage-packages:
+      - libvulkan1

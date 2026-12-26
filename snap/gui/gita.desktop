@@ -1,9 +1,12 @@
 [Desktop Entry]
-Name=Gita
-Comment=श्रीमद् भगवद् गीता - The Song of The Lord
+Name=Bhagavad Gita: Hindi, EN & AI
+GenericName=Bhagavad Gita Reader & AI
+Comment=Bhagavad Gita in Hindi, English & Sanskrit with offline Gita AI (RAG)
 Exec=gita
 Icon=${SNAP}/meta/gui/gita.png
 Terminal=false
 Type=Application
 Categories=Education;Literature;
+Keywords=Gita;Bhagavad Gita;Krishna;Hindi;Sanskrit;AI;Scripture;
 StartupNotify=true
+StartupWMClass=com.gita
