@@ -1,0 +1,241 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - pubspec.yaml
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Google Play release track'
+        required: true
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      publish_playstore:
+        description: 'Upload AAB to Google Play Store'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    name: Resolve Version
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.check.outputs.should_release }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: check
+        run: |
+          NEW_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          echo "version=${NEW_VERSION%%+*}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BEFORE_SHA="${{ github.event.before }}"
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE_SHA=$(git rev-parse HEAD^)
+          fi
+          OLD_VERSION=$(git show "$BEFORE_SHA:pubspec.yaml" | grep '^version:' | awk '{print $2}')
+          echo "old=$OLD_VERSION new=$NEW_VERSION"
+          if [ "$OLD_VERSION" != "$NEW_VERSION" ]; then
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  linux-android:
+    name: Linux + Android (APK & Play Store AAB)
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: false
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Apply package rename config
+        run: dart run package_rename -p package_rename_config.yaml
+
+      # 1. Linux Release
+      - name: Build Linux release
+        run: flutter build linux --release
+
+      - name: Package Linux release & reclaim build space
+        run: |
+          mkdir -p dist
+          tar -czvf dist/gita-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+          rm -rf build/linux
+
+      # 2. Android Signing + AAB + APK
+      - name: Remove local JDK pin if present
+        run: sed -i '/org.gradle.java.home/d' android/gradle.properties
+
+      - name: Configure Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 not set; using debug signing."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build Android App Bundle (AAB)
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: flutter build appbundle --release
+
+      - name: Build Android APK
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "dist/Gita-${{ needs.check-version.outputs.version }}.apk"
+
+      - name: Upload Linux & Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-linux-android
+          path: |
+            dist/gita-linux-x64.tar.gz
+            dist/*.apk
+            build/app/outputs/bundle/release/app-release.aab
+
+      - name: Publish Linux & Android APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check-version.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" dist/gita-linux-x64.tar.gz dist/*.apk --clobber
+
+      - name: Upload to Google Play Store
+        if: ${{ inputs.publish_playstore != false }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: com.gita
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || 'internal' }}
+          status: completed
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/key.properties android/app/upload-keystore.jks
+
+  windows:
+    name: Windows (x64)
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: windows-latest
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Enable Windows desktop & apply package rename
+        run: |
+          flutter config --enable-windows-desktop
+          dart run package_rename -p package_rename_config.yaml
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package Windows release
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gita-windows-x64.zip -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-windows-x64
+          path: gita-windows-x64.zip
+
+      - name: Publish Windows ZIP to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check-version.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" gita-windows-x64.zip --clobber
+
+  ios:
+    name: iOS (Unsigned)
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Build iOS release (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package iOS app
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r gita-ios-unsigned.ipa Payload
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-ios-unsigned
+          path: gita-ios-unsigned.ipa

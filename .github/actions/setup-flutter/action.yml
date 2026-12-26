@@ -1,0 +1,22 @@
+name: Setup Flutter
+description: Shared Flutter SDK setup, cache, and pub get across all CI/CD jobs
+
+inputs:
+  flutter-version:
+    description: Optional Flutter version override
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: ${{ inputs.flutter-version }}
+        cache: true
+
+    - name: Install dependencies
+      shell: bash
+      run: flutter pub get

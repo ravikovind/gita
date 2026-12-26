@@ -19,14 +19,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
+      - uses: ./.github/actions/setup-flutter
 
       - name: Build Flutter Web (Wasm)
         run: flutter build web --wasm
