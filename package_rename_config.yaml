@@ -18,9 +18,9 @@ package_rename_config:
     exe_name: gita
 
   macos:
-    app_name: # (String) The product name of the macos app
-    package_name: # (String) The product bundle identifier of the macos app
-    copyright_notice: # (String) The product copyright of the macos app
+    app_name: Gita
+    package_name: com.gita
+    copyright_notice: Copyright (C) 2026 Ravi Kovind. All rights reserved.
 
   web:
     app_name: # (String) The title of the web app and PWA

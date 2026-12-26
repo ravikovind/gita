@@ -1,11 +1,9 @@
-name: Release
+name: CI/CD
 
 on:
   push:
     branches:
       - main
-    paths:
-      - pubspec.yaml
     tags:
       - 'v*'
   workflow_dispatch:
@@ -31,8 +29,9 @@ permissions:
 
 jobs:
   check-version:
-    name: Resolve Version
+    name: Check Version
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       should_release: ${{ steps.check.outputs.should_release }}
       version: ${{ steps.check.outputs.version }}
@@ -61,11 +60,149 @@ jobs:
             echo "should_release=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # Job 1: Web + SEO + Firebase Hosting (runs on every main push / manual run)
+  web:
+    name: Web & Firebase Hosting
+    needs: check-version
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Build Flutter Web (Wasm)
+        run: flutter build web --wasm
+
+      - name: Pre-render SEO pages
+        run: node tool/prerender_seo.js
+
+      - name: Upload Web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-web-build
+          path: build/web
+
+      - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT not set; skipping deploy."
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools deploy --only hosting --project bhagavad-gita-india
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
+
+  # Job 2: Windows (runs on version bump / tag / manual)
+  windows:
+    name: Windows (x64)
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Enable Windows desktop & apply package rename
+        run: |
+          flutter config --enable-windows-desktop
+          dart run package_rename -p package_rename_config.yaml
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package Windows release
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gita-windows-x64.zip -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-windows-x64
+          path: gita-windows-x64.zip
+
+      - name: Publish Windows ZIP to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check-version.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" gita-windows-x64.zip --clobber
+
+  # Job 3: iOS + macOS (runs on version bump / tag / manual)
+  ios-macos:
+    name: iOS + macOS
+    needs: check-version
+    if: needs.check-version.outputs.should_release == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      # 1. iOS (Unsigned)
+      - name: Build iOS release (unsigned)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package iOS app & reclaim build space
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r gita-ios-unsigned.ipa Payload
+          rm -rf build/ios Payload
+
+      # 2. macOS
+      - name: Enable macOS desktop & build release
+        run: |
+          flutter config --enable-macos-desktop
+          flutter build macos --release
+
+      - name: Package macOS app
+        run: |
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -n1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" gita-macos.zip
+
+      - name: Upload iOS & macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-apple
+          path: |
+            gita-ios-unsigned.ipa
+            gita-macos.zip
+
+      - name: Publish macOS ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check-version.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" gita-macos.zip --clobber
+
+  # Job 4: Linux + Android APK (GitHub Release) + Android AAB (Play Store)
   linux-android:
-    name: Linux + Android (APK & Play Store AAB)
+    name: Linux + Android (Release & Play Store)
     needs: check-version
     if: needs.check-version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
@@ -105,7 +242,7 @@ jobs:
           tar -czvf dist/gita-linux-x64.tar.gz -C build/linux/x64/release/bundle .
           rm -rf build/linux
 
-      # 2. Android Signing + AAB + APK
+      # 2. Android Signing + AAB + APK (OOM-safe Gradle settings)
       - name: Remove local JDK pin if present
         run: sed -i '/org.gradle.java.home/d' android/gradle.properties
 
@@ -130,12 +267,12 @@ jobs:
 
       - name: Build Android App Bundle (AAB)
         env:
-          GRADLE_OPTS: -Dorg.gradle.daemon=false
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
         run: flutter build appbundle --release
 
       - name: Build Android APK
         env:
-          GRADLE_OPTS: -Dorg.gradle.daemon=false
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
         run: |
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk \
@@ -169,73 +306,8 @@ jobs:
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
           status: completed
+          whatsNewDirectory: distribution/whatsnew
 
       - name: Clean up signing files
         if: always()
         run: rm -f android/key.properties android/app/upload-keystore.jks
-
-  windows:
-    name: Windows (x64)
-    needs: check-version
-    if: needs.check-version.outputs.should_release == 'true'
-    runs-on: windows-latest
-    env:
-      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: ./.github/actions/setup-flutter
-
-      - name: Enable Windows desktop & apply package rename
-        run: |
-          flutter config --enable-windows-desktop
-          dart run package_rename -p package_rename_config.yaml
-
-      - name: Build Windows release
-        run: flutter build windows --release
-
-      - name: Package Windows release
-        shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gita-windows-x64.zip -Force
-
-      - name: Upload Windows artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: gita-windows-x64
-          path: gita-windows-x64.zip
-
-      - name: Publish Windows ZIP to GitHub Release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="v${{ needs.check-version.outputs.version }}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$TAG" --generate-notes || true
-          fi
-          gh release upload "$TAG" gita-windows-x64.zip --clobber
-
-  ios:
-    name: iOS (Unsigned)
-    needs: check-version
-    if: needs.check-version.outputs.should_release == 'true'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: ./.github/actions/setup-flutter
-
-      - name: Build iOS release (unsigned)
-        run: flutter build ios --release --no-codesign
-
-      - name: Package iOS app
-        run: |
-          mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r gita-ios-unsigned.ipa Payload
-
-      - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: gita-ios-unsigned
-          path: gita-ios-unsigned.ipa
