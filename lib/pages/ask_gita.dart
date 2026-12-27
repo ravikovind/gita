@@ -748,7 +748,7 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            '${AppLocalizations.of(context)?.askGitaRetrievedShlokas ?? 'Retrieved Shlokas'} (${citations.length})',
+                            '${AppLocalizations.of(context)?.askGitaRetrievedShlokas ?? 'Sources'} (${citations.length})',
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context)
                                 .textTheme

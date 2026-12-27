@@ -1,0 +1,84 @@
+name: Release Apple
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - distribution/release.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Check release.yaml
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.parse.outputs.run }}
+      version: ${{ steps.parse.outputs.version }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, yaml
+          d = yaml.safe_load(open('distribution/release.yaml'))
+          a = d['platforms']['apple']
+          ver, _, build = str(d['version']).partition('+')
+          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+          print(f"run={'true' if is_dispatch else str(a['enabled']).lower()}")
+          print(f"version={ver}")
+          print(f"build_number={build or '1'}")
+          EOF
+
+  apple:
+    name: iOS + macOS
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Build iOS release (unsigned)
+        run: flutter build ios --release --no-codesign --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+
+      - name: Package iOS app & reclaim build space
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r gita-ios-unsigned.ipa Payload
+          rm -rf build/ios Payload
+
+      - name: Enable macOS desktop & build release
+        run: |
+          flutter config --enable-macos-desktop
+          flutter build macos --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+
+      - name: Package macOS app
+        run: |
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name "*.app" | head -n1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" gita-macos.zip
+
+      - name: Upload iOS & macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-apple
+          path: |
+            gita-ios-unsigned.ipa
+            gita-macos.zip
+
+      - name: Publish macOS ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" gita-macos.zip --clobber

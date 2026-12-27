@@ -146,6 +146,18 @@ class EdgeAiModelPreset {
     qwen3Fast,
     qwen3Quality,
   ];
+
+  /// Quality-ranked order (best capability first) for auto-selecting on startup
+  /// when multiple models are installed.
+  static const List<EdgeAiModelPreset> qualityRanked = <EdgeAiModelPreset>[
+    gemma4E2bLiteRt,
+    qwen3Quality,
+    smolLm2,
+    llama32,
+    gemma3,
+    qwen3Fast,
+    smolLm2Mini,
+  ];
 }
 
 /// Manages checking and downloading local GGUF models via `flutter_edge_ai`.
@@ -155,6 +167,19 @@ class EdgeAiModelManager {
   Future<bool> isInstalled(EdgeAiModelPreset preset) async {
     if (kIsWeb) return false;
     return FlutterEdgeAi.isModelInstalled(preset.id);
+  }
+
+  /// Returns the highest-quality installed LLM preset, or `null` if none.
+  Future<EdgeAiModelPreset?> bestInstalledModel() async {
+    if (kIsWeb) return null;
+    for (final preset in EdgeAiModelPreset.qualityRanked) {
+      try {
+        if (await isInstalled(preset)) return preset;
+      } catch (_) {
+        // Ignore unavailable runtime checks in tests/unsupported platforms.
+      }
+    }
+    return null;
   }
 
   Future<void> install(
@@ -210,7 +235,14 @@ class EdgeAiModelManager {
 
   Future<void> uninstallEmbedder(EdgeAiEmbedderPreset preset) async {
     if (kIsWeb) return;
-    await FlutterEdgeAi.uninstallModel(preset.id);
+    try {
+      await FlutterEdgeAi.uninstallEmbedder();
+    } catch (_) {
+      // Active embedder may already be unset; try removing preset file below.
+    }
+    if (await isEmbedderInstalled(preset)) {
+      await FlutterEdgeAi.uninstallModel(preset.id);
+    }
   }
 }
 

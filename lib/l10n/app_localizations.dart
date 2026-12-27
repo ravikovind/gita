@@ -332,7 +332,7 @@ abstract class AppLocalizations {
   /// No description provided for @localAiSubtitleEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Optional offline GGUF model'**
+  /// **'Smart Search & optional offline AI models'**
   String get localAiSubtitleEmpty;
 
   /// No description provided for @localAiEnable.
@@ -416,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @askGitaRetrievedShlokas.
   ///
   /// In en, this message translates to:
-  /// **'Retrieved Shlokas'**
+  /// **'Sources'**
   String get askGitaRetrievedShlokas;
 
   /// No description provided for @askGitaSearching.

@@ -316,8 +316,7 @@ class SettingsPage extends StatelessWidget {
                 ),
               ],
             ),
-            const _LocalAiSettingsTile(),
-            const _SemanticEmbedderTile(),
+            const _LocalAiAndSearchTile(),
             ListTile(
               title: Text(
                 AppLocalizations.of(context)?.about ?? "About",
@@ -483,14 +482,404 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-class _LocalAiSettingsTile extends StatefulWidget {
-  const _LocalAiSettingsTile();
+class _LocalAiAndSearchTile extends StatefulWidget {
+  const _LocalAiAndSearchTile();
 
   @override
-  State<_LocalAiSettingsTile> createState() => _LocalAiSettingsTileState();
+  State<_LocalAiAndSearchTile> createState() => _LocalAiAndSearchTileState();
 }
 
-class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
+class _LocalAiAndSearchTileState extends State<_LocalAiAndSearchTile> {
+  final EdgeAiModelManager _manager = const EdgeAiModelManager();
+  String? _activeEmbedderName;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      _refreshEmbedderName();
+    }
+  }
+
+  Future<void> _refreshEmbedderName() async {
+    String? found;
+    for (final preset in EdgeAiEmbedderPreset.presets) {
+      try {
+        if (await _manager.isEmbedderInstalled(preset)) {
+          found = preset.displayName;
+          break;
+        }
+      } catch (_) {}
+    }
+    if (mounted && found != _activeEmbedderName) {
+      setState(() => _activeEmbedderName = found);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (kIsWeb) return const SizedBox.shrink();
+
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<RagBloc, RagState>(
+      buildWhen: (prev, curr) =>
+          prev.isDownloadingModel != curr.isDownloadingModel ||
+          prev.downloadProgress != curr.downloadProgress ||
+          prev.useLocalLlm != curr.useLocalLlm ||
+          prev.engineName != curr.engineName,
+      builder: (context, ragState) {
+        final usingLlm =
+            ragState.useLocalLlm && ragState.engineName != 'Retrieval Mode';
+        final embedder = _activeEmbedderName;
+
+        final String subtitle;
+        if (ragState.isDownloadingModel) {
+          subtitle = 'Downloading... ${ragState.downloadProgress}%';
+        } else if (usingLlm && embedder != null) {
+          subtitle = 'Active: ${ragState.engineName} | $embedder';
+        } else if (usingLlm) {
+          subtitle = 'Active: ${ragState.engineName}';
+        } else if (embedder != null) {
+          subtitle = 'Active: Retrieval Mode | $embedder';
+        } else {
+          subtitle = l10n?.localAiSubtitleEmpty ??
+              'Smart Search & optional offline AI models';
+        }
+
+        return ExpansionTile(
+          title: Text(l10n?.localAiTitle ?? 'Smart Search & Local AI'),
+          subtitle: Text(subtitle),
+          childrenPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          children: [
+            _SemanticSearchSection(onChanged: _refreshEmbedderName),
+            const Divider(height: 24),
+            const _LocalLlmSection(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+Future<bool> _confirmRemoveModel(
+  BuildContext context,
+  String modelName,
+  String size,
+) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Remove model?'),
+      content: Text(
+        'Are you sure you want to remove "$modelName" ($size)? You can download it again anytime.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(dialogContext).colorScheme.error,
+            foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Remove'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        title,
+        style: Theme.of(context)
+            .textTheme
+            .titleSmall
+            ?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+class _SectionNote extends StatelessWidget {
+  const _SectionNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 2, bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(8),
+        border: Border(
+          left: BorderSide(
+            color: colors.primary.withValues(alpha: 0.65),
+            width: 3,
+          ),
+        ),
+      ),
+      child: Text(
+        text.replaceAll('. ', '.\n').trim(),
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+              height: 1.4,
+            ),
+      ),
+    );
+  }
+}
+
+class _PresetCard extends StatelessWidget {
+  const _PresetCard({
+    required this.title,
+    required this.badge,
+    required this.description,
+    required this.isHighlighted,
+    required this.action,
+  });
+
+  final String title;
+  final String badge;
+  final String description;
+  final bool isHighlighted;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      color: isHighlighted
+          ? colors.primaryContainer.withValues(alpha: 0.45)
+          : colors.surfaceContainerHighest.withValues(alpha: 0.5),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    badge,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              description,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            action,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SemanticSearchSection extends StatefulWidget {
+  const _SemanticSearchSection({this.onChanged});
+
+  final VoidCallback? onChanged;
+
+  @override
+  State<_SemanticSearchSection> createState() => _SemanticSearchSectionState();
+}
+
+class _SemanticSearchSectionState extends State<_SemanticSearchSection> {
+  final EdgeAiModelManager _manager = const EdgeAiModelManager();
+  final Map<String, bool> _installedMap = <String, bool>{};
+  String? _downloadingId;
+  int _progress = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshInstalled();
+  }
+
+  Future<void> _refreshInstalled() async {
+    final next = <String, bool>{};
+    for (final preset in EdgeAiEmbedderPreset.presets) {
+      try {
+        next[preset.id] = await _manager.isEmbedderInstalled(preset);
+      } catch (_) {
+        next[preset.id] = false;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _installedMap
+        ..clear()
+        ..addAll(next);
+    });
+    widget.onChanged?.call();
+  }
+
+  Future<void> _download(EdgeAiEmbedderPreset preset) async {
+    if (_downloadingId != null) return;
+    setState(() {
+      _downloadingId = preset.id;
+      _progress = 0;
+      _error = null;
+    });
+    try {
+      await _manager.installEmbedder(
+        preset,
+        onProgress: (pct) {
+          if (mounted) setState(() => _progress = pct);
+        },
+      );
+      await _refreshInstalled();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Download failed: $e');
+    } finally {
+      if (mounted) setState(() => _downloadingId = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionHeader(
+          title: '1. Smart Semantic Search (EmbeddingGemma)',
+        ),
+        ...EdgeAiEmbedderPreset.presets.map((preset) {
+          final isInstalled = _installedMap[preset.id] ?? false;
+          final isThisDownloading = _downloadingId == preset.id;
+
+          final Widget action;
+          if (isThisDownloading) {
+            action = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LinearProgressIndicator(value: _progress / 100.0),
+                const SizedBox(height: 4),
+                Text(
+                  'Downloading in background... $_progress%',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
+            );
+          } else if (!isInstalled) {
+            action = SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                onPressed:
+                    _downloadingId != null ? null : () => _download(preset),
+                icon: const Icon(LucideIcons.download, size: 16),
+                label: Text('Download ${preset.approximateSize}'),
+              ),
+            );
+          } else {
+            action = Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: null,
+                    icon: const Icon(LucideIcons.check, size: 16),
+                    label: const Text('Installed | Active'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Delete ${preset.approximateSize}',
+                  onPressed: () async {
+                    final confirmed = await _confirmRemoveModel(
+                      context,
+                      preset.displayName,
+                      preset.approximateSize,
+                    );
+                    if (!confirmed) return;
+                    await _manager.uninstallEmbedder(preset);
+                    await _refreshInstalled();
+                  },
+                  icon: Icon(
+                    LucideIcons.trash,
+                    size: 18,
+                    color: colors.error,
+                  ),
+                ),
+              ],
+            );
+          }
+
+          return _PresetCard(
+            title: preset.displayName,
+            badge: '${preset.approximateSize} • ${preset.dimensions}d',
+            description: preset.description,
+            isHighlighted: isInstalled,
+            action: action,
+          );
+        }),
+        if (_error != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _error!,
+            style: TextStyle(color: colors.error),
+          ),
+        ],
+        const _SectionNote(
+          text:
+              'Why: Finds shlokas by meaning even when your exact words are not in the verse. Everything runs 100% on-device only — private & offline.',
+        ),
+      ],
+    );
+  }
+}
+
+class _LocalLlmSection extends StatefulWidget {
+  const _LocalLlmSection();
+
+  @override
+  State<_LocalLlmSection> createState() => _LocalLlmSectionState();
+}
+
+class _LocalLlmSectionState extends State<_LocalLlmSection> {
   final EdgeAiModelManager _manager = const EdgeAiModelManager();
   final Map<String, bool> _installedMap = <String, bool>{};
 
@@ -528,55 +917,17 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
           prev.isDownloadingModel && !curr.isDownloadingModel,
       listener: (context, state) => _refreshAllInstalled(),
       builder: (context, ragState) {
-        if (kIsWeb) {
-          return const SizedBox.shrink();
-        }
-
         final isDownloading = ragState.isDownloadingModel;
         final downloadingId = ragState.downloadingModelId;
         final progress = ragState.downloadProgress;
         final error = ragState.downloadError;
-        final usingLlm = ragState.useLocalLlm &&
-            ragState.engineName != 'Retrieval Mode';
+        final usingLlm =
+            ragState.useLocalLlm && ragState.engineName != 'Retrieval Mode';
 
-        return ExpansionTile(
-          title: Text(l10n?.localAiTitle ?? 'Local AI (Small LLM)'),
-          subtitle: Text(
-            isDownloading
-                ? 'Downloading... $progress%'
-                : usingLlm
-                    ? 'Active: ${ragState.engineName}'
-                    : (l10n?.localAiSubtitleEmpty ??
-                        'Optional offline AI models'),
-          ),
-          childrenPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
-                    LucideIcons.info,
-                    size: 14,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      l10n?.localAiDisclaimer ??
-                          'On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const _SectionHeader(title: '2. Local AI (Small LLM)'),
             if (usingLlm)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -601,155 +952,100 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
               final isActive =
                   usingLlm && ragState.selectedModelId == preset.id;
 
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                elevation: 0,
-                color: isActive
-                    ? colors.primaryContainer.withValues(alpha: 0.45)
-                    : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              preset.displayName,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.surface,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '${preset.approximateSize} • ${preset.recommendedRam}',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        preset.description,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 10),
-                      if (isThisDownloading) ...[
-                        LinearProgressIndicator(value: progress / 100.0),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Downloading in background... $progress%',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ] else if (!isInstalled) ...[
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.tonalIcon(
-                            onPressed: isDownloading
-                                ? null
-                                : () => context
-                                    .read<RagBloc>()
-                                    .add(DownloadLocalModel(preset)),
-                            icon: const Icon(LucideIcons.download, size: 16),
-                            label: Text(
-                              '${l10n?.localAiDownload ?? 'Download'} ${preset.approximateSize}',
-                            ),
-                          ),
-                        ),
-                      ] else ...[
-                        Row(
-                          children: [
-                            Expanded(
-                              child: isActive
-                                  ? FilledButton.icon(
-                                      onPressed: ragState.isLoadingModel
-                                          ? null
-                                          : () => context.read<RagBloc>().add(
-                                                SetLlmEngine(
-                                                  const RetrievalOnlyEngine(),
-                                                  useLocalLlm: false,
-                                                  modelId: preset.id,
-                                                ),
-                                              ),
-                                      icon: ragState.isLoadingModel
-                                          ? const SizedBox(
-                                              width: 14,
-                                              height: 14,
-                                              child:
-                                                  CircularProgressIndicator.adaptive(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : const Icon(
-                                              LucideIcons.check,
-                                              size: 16,
-                                            ),
-                                      label: Text(
-                                        ragState.isLoadingModel
-                                            ? 'Loading model...'
-                                            : 'Active (Tap to Unload)',
-                                      ),
-                                    )
-                                  : FilledButton.icon(
-                                      onPressed: ragState.isLoadingModel
-                                          ? null
-                                          : () => context.read<RagBloc>().add(
-                                                SetLlmEngine(
-                                                  EdgeAiLlmEngine(
-                                                    modelLabel:
-                                                        preset.displayName,
-                                                  ),
-                                                  useLocalLlm: true,
-                                                  modelId: preset.id,
-                                                ),
-                                              ),
-                                      icon: const Icon(
-                                        LucideIcons.play,
-                                        size: 16,
-                                      ),
-                                      label: const Text('Load Model'),
-                                    ),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton(
-                              tooltip: 'Delete ${preset.approximateSize}',
-                              onPressed: () async {
-                                final ragBloc = context.read<RagBloc>();
-                                if (isActive) {
-                                  ragBloc.add(
-                                    SetLlmEngine(
-                                      const RetrievalOnlyEngine(),
-                                      useLocalLlm: false,
-                                      modelId: preset.id,
-                                    ),
-                                  );
-                                }
-                                await _manager.uninstall(preset);
-                                await _refreshAllInstalled();
-                              },
-                              icon: Icon(
-                                LucideIcons.trash,
-                                size: 18,
-                                color: colors.error,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
+              final Widget action;
+              if (isThisDownloading) {
+                action = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LinearProgressIndicator(value: progress / 100.0),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Downloading in background... $progress%',
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                );
+              } else if (!isInstalled) {
+                action = SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonalIcon(
+                    onPressed: isDownloading
+                        ? null
+                        : () => context
+                            .read<RagBloc>()
+                            .add(DownloadLocalModel(preset)),
+                    icon: const Icon(LucideIcons.download, size: 16),
+                    label: Text(
+                      '${l10n?.localAiDownload ?? 'Download'} ${preset.approximateSize}',
+                    ),
                   ),
-                ),
+                );
+              } else {
+                action = Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: null,
+                        icon: const Icon(LucideIcons.check, size: 16),
+                        label: Text(
+                          isActive
+                              ? 'Installed | Active'
+                              : 'Installed',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      tooltip: 'Delete ${preset.approximateSize}',
+                      onPressed: () async {
+                        final ragBloc = context.read<RagBloc>();
+                        final confirmed = await _confirmRemoveModel(
+                          context,
+                          preset.displayName,
+                          preset.approximateSize,
+                        );
+                        if (!confirmed) return;
+                        await _manager.uninstall(preset);
+                        await _refreshAllInstalled();
+                        if (isActive) {
+                          final nextBest = await _manager.bestInstalledModel();
+                          if (nextBest != null) {
+                            ragBloc.add(
+                              SetLlmEngine(
+                                EdgeAiLlmEngine(
+                                  modelLabel: nextBest.displayName,
+                                ),
+                                useLocalLlm: true,
+                                modelId: nextBest.id,
+                              ),
+                            );
+                          } else {
+                            ragBloc.add(
+                              SetLlmEngine(
+                                const RetrievalOnlyEngine(),
+                                useLocalLlm: false,
+                                modelId: preset.id,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      icon: Icon(
+                        LucideIcons.trash,
+                        size: 18,
+                        color: colors.error,
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              return _PresetCard(
+                title: preset.displayName,
+                badge: '${preset.approximateSize} • ${preset.recommendedRam}',
+                description: preset.description,
+                isHighlighted: isActive,
+                action: action,
               );
             }),
             if (error != null) ...[
@@ -759,206 +1055,13 @@ class _LocalAiSettingsTileState extends State<_LocalAiSettingsTile> {
                 style: TextStyle(color: colors.error),
               ),
             ],
+            _SectionNote(
+              text:
+                  'Why: Summarizes retrieved shlokas into natural conversational answers. Everything runs 100% on-device only — private & offline. ${l10n?.localAiDisclaimer ?? 'On-device AI responses may vary in accuracy and speed. Always verify with the cited shlokas.'}',
+            ),
           ],
         );
       },
-    );
-  }
-}
-
-class _SemanticEmbedderTile extends StatefulWidget {
-  const _SemanticEmbedderTile();
-
-  @override
-  State<_SemanticEmbedderTile> createState() => _SemanticEmbedderTileState();
-}
-
-class _SemanticEmbedderTileState extends State<_SemanticEmbedderTile> {
-  final EdgeAiModelManager _manager = const EdgeAiModelManager();
-  final Map<String, bool> _installedMap = <String, bool>{};
-  String? _downloadingId;
-  int _progress = 0;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!kIsWeb) {
-      _refreshInstalled();
-    }
-  }
-
-  Future<void> _refreshInstalled() async {
-    final next = <String, bool>{};
-    for (final preset in EdgeAiEmbedderPreset.presets) {
-      try {
-        next[preset.id] = await _manager.isEmbedderInstalled(preset);
-      } catch (_) {
-        next[preset.id] = false;
-      }
-    }
-    if (!mounted) return;
-    setState(() {
-      _installedMap
-        ..clear()
-        ..addAll(next);
-    });
-  }
-
-  Future<void> _download(EdgeAiEmbedderPreset preset) async {
-    if (_downloadingId != null) return;
-    setState(() {
-      _downloadingId = preset.id;
-      _progress = 0;
-      _error = null;
-    });
-    try {
-      await _manager.installEmbedder(
-        preset,
-        onProgress: (pct) {
-          if (mounted) setState(() => _progress = pct);
-        },
-      );
-      await _refreshInstalled();
-    } catch (e) {
-      if (mounted) setState(() => _error = 'Download failed: $e');
-    } finally {
-      if (mounted) setState(() => _downloadingId = null);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (kIsWeb) return const SizedBox.shrink();
-    final colors = Theme.of(context).colorScheme;
-    final hasAnyInstalled = _installedMap.values.any((v) => v);
-
-    return ExpansionTile(
-      title: const Text('Smart Semantic Search (EmbeddingGemma)'),
-      subtitle: Text(
-        _downloadingId != null
-            ? 'Downloading... $_progress%'
-            : hasAnyInstalled
-                ? 'Installed • Hybrid BM25 + Vector Search'
-                : 'Optional ungated GGUF embedder (no token needed)',
-      ),
-      childrenPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      children: [
-        ...EdgeAiEmbedderPreset.presets.map((preset) {
-          final isInstalled = _installedMap[preset.id] ?? false;
-          final isThisDownloading = _downloadingId == preset.id;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            elevation: 0,
-            color: isInstalled
-                ? colors.primaryContainer.withValues(alpha: 0.4)
-                : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          preset.displayName,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${preset.approximateSize} • ${preset.dimensions}d',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    preset.description,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 10),
-                  if (isThisDownloading) ...[
-                    LinearProgressIndicator(value: _progress / 100.0),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Downloading... $_progress%',
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ] else if (!isInstalled) ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.tonalIcon(
-                        onPressed: _downloadingId != null
-                            ? null
-                            : () => _download(preset),
-                        icon: const Icon(LucideIcons.download, size: 16),
-                        label: Text('Download ${preset.approximateSize}'),
-                      ),
-                    ),
-                  ] else ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Icon(
-                                LucideIcons.check,
-                                size: 16,
-                                color: colors.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Installed',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(color: colors.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Delete ${preset.approximateSize}',
-                          onPressed: () async {
-                            await _manager.uninstallEmbedder(preset);
-                            await _refreshInstalled();
-                          },
-                          icon: Icon(
-                            LucideIcons.trash,
-                            size: 18,
-                            color: colors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          );
-        }),
-        if (_error != null) ...[
-          const SizedBox(height: 6),
-          Text(
-            _error!,
-            style: TextStyle(color: colors.error),
-          ),
-        ],
-      ],
     );
   }
 }

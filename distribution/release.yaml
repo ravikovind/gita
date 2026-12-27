@@ -1,0 +1,16 @@
+version: 25.1.0+35
+
+platforms:
+  web:
+    enabled: true
+  android:
+    enabled: true
+    track: internal # internal | alpha | beta | production
+    publish_playstore: false
+  linux:
+    enabled: true
+    publish_snap: true
+  windows:
+    enabled: true
+  apple:
+    enabled: true

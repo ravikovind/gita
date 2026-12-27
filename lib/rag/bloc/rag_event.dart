@@ -55,6 +55,10 @@ class DeleteRagSession extends RagEvent {
   List<Object?> get props => [sessionId];
 }
 
+class RestoreBestLocalLlm extends RagEvent {
+  const RestoreBestLocalLlm();
+}
+
 class SetLlmEngine extends RagEvent {
   const SetLlmEngine(
     this.engine, {

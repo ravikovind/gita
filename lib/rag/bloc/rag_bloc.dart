@@ -50,6 +50,10 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     on<SetAnswerStyle>(_onSetAnswerStyle);
     on<ReleaseModelMemory>(_onReleaseModelMemory);
     on<SetVoiceSettings>(_onSetVoiceSettings);
+    on<RestoreBestLocalLlm>(_onRestoreBestLocalLlm);
+    Future.microtask(() {
+      if (!isClosed) add(const RestoreBestLocalLlm());
+    });
   }
 
   static const int _maxCacheEntries = 50;
@@ -72,7 +76,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       _retriever = built;
       await _tryLoadVectorAsset();
       _hybrid = HybridRetriever(bm25: _retriever, vector: _vector);
-      await _restoreLocalLlmIfInstalled();
+      final bestPreset = await _restoreLocalLlmIfInstalled();
       final hydratedSessions = state.sessions
           .map(
             (s) => s.copyWith(
@@ -100,6 +104,8 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           isIndexing: false,
           hasVectorIndex: _vector.isLoaded,
           engineName: _engine.name,
+          useLocalLlm: bestPreset != null ? true : state.useLocalLlm,
+          selectedModelId: bestPreset?.id ?? state.selectedModelId,
           sessions: hydratedSessions,
           messages: active?.messages ?? state.messages,
         ),
@@ -109,22 +115,34 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     }
   }
 
-  Future<void> _restoreLocalLlmIfInstalled() async {
-    if (!state.useLocalLlm) return;
-    final preset = EdgeAiModelPreset.presets.firstWhere(
-      (p) => p.id == state.selectedModelId,
-      orElse: () => EdgeAiModelPreset.qwen3Fast,
+  Future<void> _onRestoreBestLocalLlm(
+    RestoreBestLocalLlm event,
+    Emitter<RagState> emit,
+  ) async {
+    final best = await _restoreLocalLlmIfInstalled();
+    if (best == null) return;
+    emit(
+      state.copyWith(
+        useLocalLlm: true,
+        selectedModelId: best.id,
+        engineName: _engine.name,
+      ),
     );
+  }
+
+  Future<EdgeAiModelPreset?> _restoreLocalLlmIfInstalled() async {
     try {
-      final installed = await _modelManager.isInstalled(preset);
-      if (installed) {
-        final llm = EdgeAiLlmEngine(modelLabel: preset.displayName);
+      final best = await _modelManager.bestInstalledModel();
+      if (best != null) {
+        final llm = EdgeAiLlmEngine(modelLabel: best.displayName);
         _engine = llm;
         unawaited(llm.warmUp().catchError((_) {}));
+        return best;
       }
     } catch (_) {
       // Keep RetrievalOnlyEngine if EdgeAI runtime isn't ready.
     }
+    return null;
   }
 
   Future<void> _tryLoadVectorAsset() async {
@@ -546,6 +564,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         clearActiveSession: true,
         streamingText: '',
         error: null,
+        answerCache: const <String, CachedRagEntry>{},
       ),
     );
   }
@@ -586,14 +605,39 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     DeleteRagSession event,
     Emitter<RagState> emit,
   ) {
+    final deletedSession = state.sessions.cast<RagSession?>().firstWhere(
+          (s) => s?.id == event.sessionId,
+          orElse: () => null,
+        );
     final remaining =
         state.sessions.where((s) => s.id != event.sessionId).toList();
     final deletedActive = state.activeSessionId == event.sessionId;
+
+    Map<String, CachedRagEntry> nextCache = state.answerCache;
+    if (remaining.isEmpty) {
+      nextCache = const <String, CachedRagEntry>{};
+    } else if (deletedSession != null && state.answerCache.isNotEmpty) {
+      final deletedQuestions = deletedSession.messages
+          .where((m) => m.isUser)
+          .map((m) => m.text.trim().toLowerCase())
+          .where((q) => q.isNotEmpty)
+          .toSet();
+      if (deletedQuestions.isNotEmpty) {
+        nextCache = Map<String, CachedRagEntry>.from(state.answerCache)
+          ..removeWhere((key, entry) {
+            final q = (entry.question ?? '').trim().toLowerCase();
+            if (deletedQuestions.contains(q)) return true;
+            return deletedQuestions.any((dq) => key.contains('|$dq|'));
+          });
+      }
+    }
+
     emit(
       state.copyWith(
         sessions: remaining,
         clearActiveSession: deletedActive,
         messages: deletedActive ? const <RagMessage>[] : state.messages,
+        answerCache: nextCache,
       ),
     );
   }
@@ -721,13 +765,14 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           emit(state.copyWith(downloadProgress: pct));
         },
       );
-      _engine = EdgeAiLlmEngine(modelLabel: event.preset.displayName);
+      final best = await _modelManager.bestInstalledModel() ?? event.preset;
+      _engine = EdgeAiLlmEngine(modelLabel: best.displayName);
       emit(
         state.copyWith(
           isDownloadingModel: false,
           downloadProgress: 100,
           useLocalLlm: true,
-          selectedModelId: event.preset.id,
+          selectedModelId: best.id,
           engineName: _engine.name,
         ),
       );

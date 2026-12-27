@@ -1,0 +1,72 @@
+name: Release Web
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - distribution/release.yaml
+      - lib/**
+      - web/**
+      - gita/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check release.yaml
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.parse.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ENABLED=$(python3 -c "import yaml; d=yaml.safe_load(open('distribution/release.yaml')); print(str(d['platforms']['web']['enabled']).lower())")
+          echo "run=$ENABLED" >> "$GITHUB_OUTPUT"
+
+  web:
+    name: Web & Firebase Hosting
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Build Flutter Web (Wasm)
+        run: flutter build web --wasm
+
+      - name: Pre-render SEO pages
+        run: node tool/prerender_seo.js
+
+      - name: Upload Web build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-web-build
+          path: build/web
+
+      - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-sa.json
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "FIREBASE_SERVICE_ACCOUNT not set; skipping deploy."
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools deploy --only hosting --project bhagavad-gita-india
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

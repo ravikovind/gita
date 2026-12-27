@@ -1,0 +1,77 @@
+name: Release Windows
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - distribution/release.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Check release.yaml
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.parse.outputs.run }}
+      version: ${{ steps.parse.outputs.version }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, yaml
+          d = yaml.safe_load(open('distribution/release.yaml'))
+          w = d['platforms']['windows']
+          ver, _, build = str(d['version']).partition('+')
+          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+          print(f"run={'true' if is_dispatch else str(w['enabled']).lower()}")
+          print(f"version={ver}")
+          print(f"build_number={build or '1'}")
+          EOF
+
+  windows:
+    name: Windows (x64)
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Enable Windows desktop & apply package rename
+        run: |
+          flutter config --enable-windows-desktop
+          dart run package_rename -p package_rename_config.yaml
+
+      - name: Build Windows release
+        run: flutter build windows --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+
+      - name: Package Windows release
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gita-windows-x64.zip -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-windows-x64
+          path: gita-windows-x64.zip
+
+      - name: Publish Windows ZIP to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ needs.check.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" gita-windows-x64.zip --clobber

@@ -165,5 +165,14 @@ void main() {
     );
     expect(llm.callCount, 2);
     expect(state.messages.last.text, contains('only help with questions grounded'));
+
+    // 7. Deleting the session clears its cached answers so re-asking runs fresh.
+    final activeId = state.activeSessionId!;
+    bloc.add(DeleteRagSession(activeId));
+    state = await bloc.stream.firstWhere((s) => s.activeSessionId == null);
+    expect(state.answerCache, isEmpty);
+
+    state = await askAndWait('What is karma yoga?');
+    expect(llm.callCount, 3);
   });
 }

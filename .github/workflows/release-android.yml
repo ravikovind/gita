@@ -1,0 +1,145 @@
+name: Release Android
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - distribution/release.yaml
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Google Play release track'
+        required: true
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      publish_playstore:
+        description: 'Upload AAB to Google Play Store'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Check release.yaml
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.parse.outputs.run }}
+      version: ${{ steps.parse.outputs.version }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+      track: ${{ steps.parse.outputs.track }}
+      publish_playstore: ${{ steps.parse.outputs.publish_playstore }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, yaml
+          d = yaml.safe_load(open('distribution/release.yaml'))
+          a = d['platforms']['android']
+          ver, _, build = str(d['version']).partition('+')
+          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+          print(f"run={'true' if is_dispatch else str(a['enabled']).lower()}")
+          print(f"version={ver}")
+          print(f"build_number={build or '1'}")
+          print(f"track={a.get('track', 'internal')}")
+          print(f"publish_playstore={str(a.get('publish_playstore', True)).lower()}")
+          EOF
+
+  android:
+    name: Android (APK & Play Store AAB)
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Apply package rename config
+        run: dart run package_rename -p package_rename_config.yaml
+
+      - name: Remove local JDK pin if present
+        run: sed -i '/org.gradle.java.home/d' android/gradle.properties
+
+      - name: Configure Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 not set; using debug signing."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build Android App Bundle (AAB)
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
+        run: flutter build appbundle --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+
+      - name: Build Android APK
+        env:
+          GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
+        run: |
+          mkdir -p dist
+          flutter build apk --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            "dist/Gita-${{ needs.check.outputs.version }}.apk"
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-android
+          path: |
+            dist/*.apk
+            build/app/outputs/bundle/release/app-release.aab
+
+      - name: Publish Android APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" dist/*.apk --clobber
+
+      - name: Upload to Google Play Store
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish_playstore) || (github.event_name != 'workflow_dispatch' && needs.check.outputs.publish_playstore == 'true')
+        env:
+          PLAY_STORE_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: com.gita
+          AAB_PATH: build/app/outputs/bundle/release/app-release.aab
+          TRACK: ${{ inputs.track || needs.check.outputs.track || 'internal' }}
+          STATUS: completed
+          WHATSNEW_DIR: distribution/whatsnew
+          RELEASE_NAME: ${{ needs.check.outputs.version }}
+        run: node tool/upload_playstore.js
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/key.properties android/app/upload-keystore.jks

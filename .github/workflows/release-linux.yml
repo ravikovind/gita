@@ -1,0 +1,111 @@
+name: Release Linux
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - distribution/release.yaml
+  workflow_dispatch:
+    inputs:
+      publish_snap:
+        description: 'Upload Snap package to Snap Store'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Check release.yaml
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.parse.outputs.run }}
+      version: ${{ steps.parse.outputs.version }}
+      build_number: ${{ steps.parse.outputs.build_number }}
+      publish_snap: ${{ steps.parse.outputs.publish_snap }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parse
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, yaml
+          d = yaml.safe_load(open('distribution/release.yaml'))
+          l = d['platforms']['linux']
+          ver, _, build = str(d['version']).partition('+')
+          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+          print(f"run={'true' if is_dispatch else str(l['enabled']).lower()}")
+          print(f"version={ver}")
+          print(f"build_number={build or '1'}")
+          print(f"publish_snap={str(l.get('publish_snap', True)).lower()}")
+          EOF
+
+  linux:
+    name: Linux (Bundle & Snap)
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - uses: ./.github/actions/setup-flutter
+
+      - name: Apply package rename config
+        run: dart run package_rename -p package_rename_config.yaml
+
+      - name: Build Linux release
+        run: flutter build linux --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+
+      - name: Package Linux release
+        run: |
+          mkdir -p dist
+          tar -czvf dist/gita-linux-x64.tar.gz -C build/linux/x64/release/bundle .
+
+      - name: Pack Snap package (core24)
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          sudo apt-get install -y snapd
+          sudo snap install snapcraft --classic
+          sed -i "s/^version:.*/version: \"$VERSION\"/" snap/snapcraft.yaml
+          sudo snapcraft pack --destructive-mode --output "dist/gita_${VERSION}_amd64.snap"
+          sudo rm -rf build/linux parts prime stage
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-linux
+          path: |
+            dist/gita-linux-x64.tar.gz
+            dist/*.snap
+
+      - name: Publish Linux & Snap to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes || true
+          fi
+          gh release upload "$TAG" dist/gita-linux-x64.tar.gz dist/*.snap --clobber
+
+      - name: Upload to Snap Store
+        if: (github.event_name == 'workflow_dispatch' && inputs.publish_snap) || (github.event_name != 'workflow_dispatch' && needs.check.outputs.publish_snap == 'true')
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "SNAPCRAFT_STORE_CREDENTIALS not set; skipping Snap Store upload."
+            exit 0
+          fi
+          snapcraft upload --release=stable "dist/gita_${VERSION}_amd64.snap"

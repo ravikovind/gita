@@ -132,7 +132,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localAiTitle => 'Local AI (Small LLM)';
 
   @override
-  String get localAiSubtitleEmpty => 'Optional offline GGUF model';
+  String get localAiSubtitleEmpty =>
+      'Smart Search & optional offline AI models';
 
   @override
   String get localAiEnable => 'Enable Local LLM Mode';
@@ -176,7 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please allow microphone permission to use voice input';
 
   @override
-  String get askGitaRetrievedShlokas => 'Retrieved Shlokas';
+  String get askGitaRetrievedShlokas => 'Sources';
 
   @override
   String get askGitaSearching => 'Searching 701 shlokas...';

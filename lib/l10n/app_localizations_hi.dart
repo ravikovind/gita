@@ -131,7 +131,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get localAiTitle => 'लोकल AI (स्मॉल LLM)';
 
   @override
-  String get localAiSubtitleEmpty => 'वैकल्पिक ऑफ़लाइन GGUF मॉडल';
+  String get localAiSubtitleEmpty => 'स्मार्ट खोज और वैकल्पिक ऑफ़लाइन AI मॉडल';
 
   @override
   String get localAiEnable => 'लोकल LLM मोड चालू करें';
@@ -174,7 +174,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get askGitaMicDenied => 'कृपया माइक्रोफ़ोन की अनुमति दें';
 
   @override
-  String get askGitaRetrievedShlokas => 'संबंधित श्लोक';
+  String get askGitaRetrievedShlokas => 'स्रोत';
 
   @override
   String get askGitaSearching => '701 श्लोक खोजे जा रहे हैं...';
