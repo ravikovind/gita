@@ -40,19 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: parse
-        run: |
-          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
-          import os, yaml
-          d = yaml.safe_load(open('distribution/release.yaml'))
-          a = d['platforms']['android']
-          ver, _, build = str(d['version']).partition('+')
-          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
-          print(f"run={'true' if is_dispatch else str(a['enabled']).lower()}")
-          print(f"version={ver}")
-          print(f"build_number={build or '1'}")
-          print(f"track={a.get('track', 'internal')}")
-          print(f"publish_playstore={str(a.get('publish_playstore', True)).lower()}")
-          EOF
+        run: python3 tool/parse_release_yaml.py android >> "$GITHUB_OUTPUT"
 
   android:
     name: Android (APK & Play Store AAB)

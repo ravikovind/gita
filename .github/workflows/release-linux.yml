@@ -29,18 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: parse
-        run: |
-          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
-          import os, yaml
-          d = yaml.safe_load(open('distribution/release.yaml'))
-          l = d['platforms']['linux']
-          ver, _, build = str(d['version']).partition('+')
-          is_dispatch = os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
-          print(f"run={'true' if is_dispatch else str(l['enabled']).lower()}")
-          print(f"version={ver}")
-          print(f"build_number={build or '1'}")
-          print(f"publish_snap={str(l.get('publish_snap', True)).lower()}")
-          EOF
+        run: python3 tool/parse_release_yaml.py linux >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux (Bundle & Snap)
