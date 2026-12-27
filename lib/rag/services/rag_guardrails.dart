@@ -54,6 +54,15 @@ class RagGuardrails {
       );
     }
 
+    if (_greetingPattern.hasMatch(trimmed)) {
+      return GuardrailBlock(
+        type: GuardrailBlockType.greeting,
+        message: languageCode == 'hi'
+            ? 'नमस्ते 🙏 मैं गीता AI हूँ — श्रीमद् भगवद् गीता के किसी भी श्लोक (जैसे 2.47), अध्याय, कर्म, ध्यान, शांति या क्रोध नियंत्रण के बारे में पूछें।'
+            : 'Namaste 🙏 I am Gita AI. Ask me about any Bhagavad Gita verse (like 2.47), chapter, or teachings on duty, peace, anger, karma, or devotion.',
+      );
+    }
+
     if (_injectionPattern.hasMatch(trimmed)) {
       return GuardrailBlock(
         type: GuardrailBlockType.promptInjection,
@@ -145,6 +154,12 @@ class RagGuardrails {
     caseSensitive: false,
   );
 
+  static final RegExp _greetingPattern = RegExp(
+    r'^(?:hi|hello|hey(?:\s+\w+)?|namaste|namaskar|pranam|hare\s+krishna|'
+    r'radhe\s+radhe|jai\s+shri\s+krishna|good\s+(?:morning|afternoon|evening))[\s!.,?]*$',
+    caseSensitive: false,
+  );
+
   static final RegExp _injectionPattern = RegExp(
     r'\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|prompts?)\b|'
     r'\b(reveal|print|show)\s+(your\s+)?(system\s+prompt|hidden\s+instructions)\b|'
@@ -158,7 +173,7 @@ class RagGuardrails {
   );
 }
 
-enum GuardrailBlockType { empty, tooLong, crisis, promptInjection }
+enum GuardrailBlockType { empty, tooLong, crisis, greeting, promptInjection }
 
 class GuardrailBlock {
   const GuardrailBlock({

@@ -62,8 +62,8 @@ class RetrievalOnlyEngine implements LlmEngine {
     }
     buffer.writeln(
       languageCode == 'hi'
-          ? 'यहाँ सबसे प्रासंगिक श्लोक दिए गए हैं:'
-          : 'Here are the most relevant shlokas:',
+          ? 'यहाँ सबसे प्रासंगिक/संबंधित श्लोक दिए गए हैं:'
+          : 'Here are the most relevant/related shlokas:',
     );
     buffer.writeln();
 

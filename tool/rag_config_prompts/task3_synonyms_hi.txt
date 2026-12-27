@@ -1,0 +1,12 @@
+You are building the Hinglish & Sanskrit-transliteration `synonyms` section for BM25 query expansion in a Srimad Bhagavad Gita app.
+
+Return ONLY a valid JSON object (no markdown fences, no explanation):
+{
+  "<lowercase_hinglish_or_sanskrit_word>": ["<expansion_1>", "<expansion_2>", ...]
+}
+
+Requirements:
+- Generate 80-100 entries for Romanized Hindi & Sanskrit words users type, such as:
+  krodh, gussa, dar, bhay, chinta, tanaav, dukh, sukh, shanti, man, mann, atma, atman, mrityu, maut, karma, karm, karmafal, dharm, dharma, bhakti, prem, sharan, gyan, jnana, dhyan, dhyana, vairagya, moh, moha, lobh, lalach, ahankar, ahankara, ghamand, irshya, vasna, kama, asakti, tyag, sanyas, shraddha, vishwas, bhagwan, ishwar, prabhu, moksha, mukti, pap, punya, satya, ahimsa, daan, tapas, seva, nishkama, sthitaprajna, gunas, sattva, rajas, tamas, yuddh, kartavya, jeevan, zindagi, safalta, asafalta, nirasha, udasi, akelapan.
+- Include common spelling variants as separate keys (e.g. `ahankar` and `ahankara`, `krodh` and `krodha`, `dharm` and `dharma`).
+- Each value must be a list of 5-8 lowercase expansion terms mixing English Gita vocabulary (`anger`, `wrath`, `equanimity`, `fruits`, `detachment`, `surrender`), Sanskrit terms, and 1-2 Hindi Devanagari words (`क्रोध`, `शांति`, `मोक्ष`).

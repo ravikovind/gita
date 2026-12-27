@@ -12,7 +12,7 @@ class SemanticCache {
 
   /// Bump when retrieval, stopwords, guardrails, or prompts change so stale
   /// persisted answers are automatically bypassed.
-  static const String cacheVersion = 'v4';
+  static const String cacheVersion = 'v8';
 
   /// Minimum cosine similarity for a vector semantic cache hit.
   static const double vectorThreshold = 0.92;

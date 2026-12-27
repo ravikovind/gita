@@ -29,8 +29,8 @@ from build_embeddings_v2 import (
     write_v2_binary,
 )
 
-DEFAULT_REPO = "unsloth/embeddinggemma-300m-GGUF"
-DEFAULT_FILE = "embeddinggemma-300M-Q8_0.gguf"
+DEFAULT_REPO = "ggml-org/embeddinggemma-2-GGUF"
+DEFAULT_FILE = "embeddinggemma-2-Q8_0.gguf"
 
 
 def l2_normalize(mat: np.ndarray) -> np.ndarray:

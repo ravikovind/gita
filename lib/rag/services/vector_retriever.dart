@@ -173,6 +173,7 @@ class VectorRetriever {
     final authorNeedle = authorFilter?.trim().toLowerCase();
     final matches = <VectorMatch>[];
     for (final entry in _entries) {
+      if (_ignoredChunkIds.contains(entry.chunkId)) continue;
       if (chapterFilter != null && entry.chapterNumber != chapterFilter) {
         continue;
       }
@@ -225,6 +226,12 @@ class VectorRetriever {
     }
     return null;
   }
+
+  /// Known empty/punctuation-only commentary chunks (`"||"`) present in v2 binary.
+  static const Set<String> _ignoredChunkIds = <String>{
+    'BG_2.1:hcsrsd:0',
+    'BG_3.32:hcsrsd:0',
+  };
 
   static const List<(String, String)> _authorHints = <(String, String)>[
     ('ramanuja', 'Sri Ramanujacharya'),

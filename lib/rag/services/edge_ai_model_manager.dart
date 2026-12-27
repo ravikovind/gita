@@ -233,23 +233,23 @@ class EdgeAiEmbedderPreset {
   final int dimensions;
 
   static const EdgeAiEmbedderPreset embeddingGemmaQ4 = EdgeAiEmbedderPreset(
-    id: 'embeddinggemma-300m-Q4_0.gguf',
-    displayName: 'EmbeddingGemma 300M (Q4_0, Light)',
+    id: 'embeddinggemma-2-UD-Q4_K_XL.gguf',
+    displayName: 'EmbeddingGemma 2 (Q4_K_XL, Light)',
     description:
-        'Open ungated multilingual embedder (EN/HI/SA). Enables live hybrid vector search.',
+        'Open ungated EmbeddingGemma 2 (EN/HI/SA). Enables live hybrid vector search.',
     url:
-        'https://huggingface.co/unsloth/embeddinggemma-300m-GGUF/resolve/main/embeddinggemma-300m-Q4_0.gguf',
-    approximateSize: '~190 MB',
+        'https://huggingface.co/unsloth/embeddinggemma-2-GGUF/resolve/main/embeddinggemma-2-UD-Q4_K_XL.gguf',
+    approximateSize: '~210 MB',
   );
 
   static const EdgeAiEmbedderPreset embeddingGemmaQ8 = EdgeAiEmbedderPreset(
-    id: 'embeddinggemma-300M-Q8_0.gguf',
-    displayName: 'EmbeddingGemma 300M (Q8_0, Best Quality)',
+    id: 'embeddinggemma-2-Q8_0.gguf',
+    displayName: 'EmbeddingGemma 2 (Q8_0, Official)',
     description:
-        'High-precision multilingual embedder (EN/HI/SA) matching BF16 closely.',
+        'Qualified mean-pooled EmbeddingGemma 2 (ggml-org, EN/HI/SA) for live hybrid RAG.',
     url:
-        'https://huggingface.co/unsloth/embeddinggemma-300m-GGUF/resolve/main/embeddinggemma-300M-Q8_0.gguf',
-    approximateSize: '~315 MB',
+        'https://huggingface.co/ggml-org/embeddinggemma-2-GGUF/resolve/main/embeddinggemma-2-Q8_0.gguf',
+    approximateSize: '~310 MB',
   );
 
   static const List<EdgeAiEmbedderPreset> presets = <EdgeAiEmbedderPreset>[

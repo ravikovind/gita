@@ -12,6 +12,7 @@ import 'package:gita/rag/services/edge_ai_model_manager.dart';
 import 'package:gita/rag/services/embedding_engine.dart';
 import 'package:gita/rag/services/hybrid_retriever.dart';
 import 'package:gita/rag/services/llm_engine.dart';
+import 'package:gita/rag/services/rag_config.dart';
 import 'package:gita/rag/services/rag_guardrails.dart';
 import 'package:gita/rag/services/rag_prompt_builder.dart';
 import 'package:gita/rag/services/semantic_cache.dart';
@@ -30,7 +31,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     LlmEngine? engine,
   })  : _retriever = retriever ?? Bm25Retriever(),
         _vector = vectorRetriever ?? VectorRetriever(),
-        _embeddingEngine = embeddingEngine ?? const EdgeAiEmbeddingEngine(),
+        _embeddingEngine = embeddingEngine ?? EdgeAiEmbeddingEngine(),
         _modelManager = modelManager ?? const EdgeAiModelManager(),
         _engine = engine ?? const RetrievalOnlyEngine(),
         super(
@@ -66,6 +67,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     if (event.chapters.isEmpty || state.isIndexing) return;
     emit(state.copyWith(isIndexing: true));
     try {
+      await RagConfig.loadFromAssets();
       final built = await foundation.compute(_buildBm25Index, event.chapters);
       _retriever = built;
       await _tryLoadVectorAsset();
@@ -258,14 +260,18 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       // Golden rule: only compare query vectors against an index built with the
       // same embedding model family (never mix Granite with EmbeddingGemma).
       final compatibleIndex = _vector.modelId != null &&
-          _vector.modelId!.toLowerCase().contains('embeddinggemma');
+          _vector.modelId!.toLowerCase().contains('embeddinggemma-2');
       if (_vector.isLoaded && compatibleIndex && _embeddingEngine.isReady) {
-        final rawVec = await _embeddingEngine.embedQuery(
-          retrievalQuery,
-          targetDimensions: _vector.dimensions,
-        );
-        if (rawVec != null && rawVec.length == _vector.dimensions) {
-          queryEmbedding = rawVec;
+        try {
+          final rawVec = await _embeddingEngine.embedQuery(
+            retrievalQuery,
+            targetDimensions: _vector.dimensions,
+          );
+          if (rawVec != null && rawVec.length == _vector.dimensions) {
+            queryEmbedding = rawVec;
+          }
+        } catch (_) {
+          // Fall back cleanly to BM25 if the installed embedder fails to load.
         }
       }
 
@@ -361,7 +367,10 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       final prompt = RagPromptBuilder.buildPrompt(
         question: question,
         retrieved: retrieved,
-        history: history,
+        // Only pass prior conversation turns on actual follow-ups so small
+        // local LLMs (0.6B-1B) don't echo an old topic/language onto a fresh
+        // standalone question.
+        history: isFollowUp ? history : const <RagHistoryTurn>[],
         languageCode: effectiveLang,
         disableThinking: _engine.name.contains('Qwen3'),
         style: state.answerStyle,
@@ -472,7 +481,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           .allMatches(question.toLowerCase())
           .map((m) => m.group(0)!)
           .toList();
-      final hits = words.where(_hinglishMarkers.contains).length;
+      final hits = words.where(RagConfig.hinglishMarkers.contains).length;
       if (hits >= 2 || (hits == 1 && words.length <= 4)) {
         return 'hinglish';
       }
@@ -493,45 +502,6 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       r'iska|uska|isse|usse|aur|phir|samjhao|matlab|fir)\b',
     ).hasMatch(low);
   }
-
-  static const Set<String> _hinglishMarkers = <String>{
-    'kya',
-    'kaise',
-    'kyun',
-    'kyu',
-    'kaun',
-    'kab',
-    'kahan',
-    'hai',
-    'hain',
-    'tha',
-    'thi',
-    'hota',
-    'hoti',
-    'kare',
-    'karna',
-    'karu',
-    'batao',
-    'samjhao',
-    'mujhe',
-    'mera',
-    'meri',
-    'mere',
-    'apna',
-    'nahi',
-    'nhi',
-    'krodh',
-    'gussa',
-    'dar',
-    'shanti',
-    'gyan',
-    'yuddh',
-    'lag',
-    'raha',
-    'rahi',
-    'matlab',
-    'mein',
-  };
 
   static List<RagHistoryTurn> _extractRecentHistory(
     List<RagMessage> messages, {
@@ -716,6 +686,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     if (engine is EdgeAiLlmEngine) {
       await engine.dispose();
     }
+    await _embeddingEngine.dispose();
   }
 
   FutureOr<void> _onSetVoiceSettings(

@@ -566,6 +566,8 @@ def build_chunks(
         author = meta["author"]
         parts = chunk_text(grp["text"], target_chars=target_chars, overlap_chars=overlap_chars)
         for idx, body in enumerate(parts):
+            if len(body.strip()) < 25:
+                continue
             header = f"{cit} ({grp['chapter_name']}) — {author} ({meta['tradition']}):"
             chunks.append({
                 "chunk_id": f"{label}:{src_key}:{idx}",

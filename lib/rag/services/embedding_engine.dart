@@ -8,6 +8,8 @@ abstract class EmbeddingEngine {
   bool get isReady;
 
   Future<Float32List?> embedQuery(String query, {int? targetDimensions});
+
+  Future<void> dispose() async {}
 }
 
 /// Fallback engine when no embedding model is installed.
@@ -23,17 +25,27 @@ class NoOpEmbeddingEngine implements EmbeddingEngine {
     int? targetDimensions,
   }) async =>
       null;
+
+  @override
+  Future<void> dispose() async {}
 }
 
 /// On-device embedding engine backed by `flutter_edge_ai` (`LlamaEmbeddingBackend`).
 ///
+/// Reuses the loaded embedder instance across queries so subsequent searches
+/// avoid cold-loading the 310 MB GGUF model from disk.
 /// Supports Matryoshka (MRL) truncation via [targetDimensions] so a 768d
-/// EmbeddingGemma query vector can seamlessly match a 512d or 256d index.
+/// EmbeddingGemma 2 query vector seamlessly matches a 512d or 256d index.
 class EdgeAiEmbeddingEngine implements EmbeddingEngine {
-  const EdgeAiEmbeddingEngine();
+  EdgeAiEmbeddingEngine();
+
+  dynamic _cachedEmbedder;
 
   @override
   bool get isReady => FlutterEdgeAi.hasActiveEmbedder();
+
+  Future<dynamic> _getOrOpenEmbedder() async =>
+      _cachedEmbedder ??= await FlutterEdgeAi.getActiveEmbedder();
 
   @override
   Future<Float32List?> embedQuery(
@@ -41,19 +53,24 @@ class EdgeAiEmbeddingEngine implements EmbeddingEngine {
     int? targetDimensions,
   }) async {
     if (!isReady) return null;
-    final embedder = await FlutterEdgeAi.getActiveEmbedder();
-    try {
-      final raw = await embedder.embed(
-        EmbeddingInput.text(query),
-        taskType: TaskType.retrievalQuery,
-      );
-      if (targetDimensions != null &&
-          targetDimensions > 0 &&
-          targetDimensions < raw.length) {
-        return _l2Normalize(raw.sublist(0, targetDimensions));
-      }
-      return _l2Normalize(raw);
-    } finally {
+    final embedder = await _getOrOpenEmbedder();
+    final raw = await embedder.embed(
+      EmbeddingInput.text(query),
+      taskType: TaskType.retrievalQuery,
+    );
+    if (targetDimensions != null &&
+        targetDimensions > 0 &&
+        targetDimensions < raw.length) {
+      return _l2Normalize(raw.sublist(0, targetDimensions));
+    }
+    return _l2Normalize(raw);
+  }
+
+  @override
+  Future<void> dispose() async {
+    final embedder = _cachedEmbedder;
+    _cachedEmbedder = null;
+    if (embedder != null) {
       await embedder.close();
     }
   }

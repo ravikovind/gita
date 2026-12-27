@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:gita/data/models/chapter.dart';
 import 'package:gita/data/models/shloka.dart';
 import 'package:gita/rag/models/retrieved_shloka.dart';
+import 'package:gita/rag/services/rag_config.dart';
 
 /// Pure-Dart field-weighted BM25 + concept-expansion + exact verse-reference
 /// retriever over Bhagavad Gita chapters.
@@ -220,7 +221,8 @@ class Bm25Retriever {
       if (stem != token) {
         weights.putIfAbsent(stem, () => 0.75);
       }
-      final synonyms = _conceptSynonyms[token] ?? _conceptSynonyms[stem];
+      final synonyms =
+          RagConfig.synonyms[token] ?? RagConfig.synonyms[stem];
       if (synonyms != null) {
         for (final syn in synonyms) {
           weights.putIfAbsent(syn, () => 0.55);
@@ -291,65 +293,6 @@ class Bm25Retriever {
     final ch = int.parse(match.group(1)!);
     return (ch >= 1 && ch <= 18) ? ch : null;
   }
-
-  /// Curated English, Hindi & Hinglish concept expansion for Gita retrieval.
-  static const Map<String, List<String>> _conceptSynonyms = <String, List<String>>{
-    'anxiety': ['peace', 'fear', 'mind', 'equanimity', 'calm', 'steady', 'worry', 'grief'],
-    'anxious': ['peace', 'fear', 'mind', 'equanimity', 'calm', 'worry', 'grief'],
-    'stress': ['peace', 'equanimity', 'mind', 'calm', 'attachment', 'fruits', 'detachment'],
-    'stressed': ['peace', 'equanimity', 'mind', 'calm', 'attachment', 'fruits'],
-    'depression': ['grief', 'sorrow', 'despair', 'delusion', 'arise', 'steady', 'peace'],
-    'depressed': ['grief', 'sorrow', 'despair', 'delusion', 'peace'],
-    'sad': ['grief', 'sorrow', 'lament', 'peace', 'equanimity'],
-    'fear': ['fearless', 'abhaya', 'courage', 'death', 'refuge'],
-    'dar': ['fear', 'fearless', 'courage', 'refuge', 'भय'],
-    'anger': ['wrath', 'krodha', 'desire', 'lust', 'delusion', 'mind', 'क्रोध'],
-    'angry': ['wrath', 'krodha', 'anger', 'desire', 'mind', 'क्रोध'],
-    'krodh': ['anger', 'wrath', 'krodha', 'desire', 'क्रोध'],
-    'gussa': ['anger', 'wrath', 'krodha', 'क्रोध'],
-    'work': ['action', 'duty', 'karma', 'fruits', 'results', 'कर्म'],
-    'job': ['action', 'duty', 'karma', 'fruits', 'swadharma'],
-    'karma': ['action', 'duty', 'fruits', 'work', 'results', 'कर्म'],
-    'duty': ['dharma', 'swadharma', 'action', 'prescribed', 'karma', 'धर्म'],
-    'dharma': ['duty', 'righteousness', 'swadharma', 'धर्म'],
-    'results': ['fruits', 'attachment', 'desire', 'action', 'karma'],
-    'fail': ['success', 'failure', 'equanimity', 'fruits', 'attachment'],
-    'failure': ['success', 'equanimity', 'fruits', 'detachment', 'steady'],
-    'focus': ['mind', 'meditation', 'yoga', 'practice', 'restless', 'detachment'],
-    'meditation': ['dhyana', 'yoga', 'mind', 'concentration', 'steady', 'ध्यान'],
-    'mind': ['manas', 'restless', 'practice', 'detachment', 'control', 'steady', 'मन'],
-    'man': ['mind', 'manas', 'restless', 'control', 'मन'],
-    'soul': ['atman', 'self', 'eternal', 'unborn', 'indestructible', 'body', 'आत्मा'],
-    'atma': ['soul', 'atman', 'self', 'eternal', 'आत्मा'],
-    'death': ['soul', 'atman', 'body', 'birth', 'eternal', 'grieve', 'मृत्यु'],
-    'mrityu': ['death', 'soul', 'atman', 'eternal', 'मृत्यु'],
-    'peace': ['shanti', 'equanimity', 'desireless', 'steady', 'happiness', 'शांति'],
-    'shanti': ['peace', 'equanimity', 'calm', 'शांति'],
-    'devotion': ['bhakti', 'surrender', 'love', 'worship', 'refuge', 'भक्ति'],
-    'bhakti': ['devotion', 'surrender', 'love', 'worship', 'refuge', 'भक्ति'],
-    'surrender': ['refuge', 'sharan', 'abandon', 'devotion', 'bhakti', 'शरण'],
-    'sharan': ['surrender', 'refuge', 'abandon', 'शरण'],
-    'desire': ['kama', 'lust', 'attachment', 'anger', 'greed', 'वासना'],
-    'attachment': ['desire', 'bondage', 'fruits', 'equanimity', 'detachment', 'आसक्ति'],
-    'love': ['devotion', 'bhakti', 'dear', 'friend', 'compassion', 'प्रेम'],
-    'happiness': ['joy', 'bliss', 'peace', 'contentment', 'sukha', 'आनंद'],
-    'sukha': ['happiness', 'joy', 'peace', 'pleasure', 'सुख'],
-    'dukh': ['sorrow', 'grief', 'suffering', 'pain', 'दुःख'],
-    'knowledge': ['jnana', 'wisdom', 'intellect', 'truth', 'self', 'ज्ञान'],
-    'jnana': ['knowledge', 'wisdom', 'intellect', 'truth', 'ज्ञान'],
-    'gyan': ['knowledge', 'wisdom', 'jnana', 'ज्ञान'],
-    'ego': ['ahankara', 'pride', 'doer', 'humility', 'अहंकार'],
-    'ahankar': ['ego', 'pride', 'ahankara', 'doer', 'अहंकार'],
-    'moksha': ['liberation', 'freedom', 'birth', 'death', 'supreme', 'मोक्ष'],
-    'sthitaprajna': [
-      'sthitaprajnasya',
-      'sthitadhih',
-      'steady',
-      'wisdom',
-      'prajna',
-      'स्थितप्रज्ञ',
-    ],
-  };
 
   static const Set<String> _stopWords = <String>{
     'to',

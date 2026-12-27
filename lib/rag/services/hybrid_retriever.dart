@@ -14,6 +14,7 @@ class HybridRetriever {
     required this.bm25,
     VectorRetriever? vector,
     this.rrfK = 60,
+    this.minVectorScore = 0.62,
   }) : vector = vector ?? VectorRetriever();
 
   final Bm25Retriever bm25;
@@ -21,6 +22,11 @@ class HybridRetriever {
 
   /// Standard RRF smoothing constant.
   final int rrfK;
+
+  /// Minimum raw cosine similarity required before a vector match can enter
+  /// RRF fusion (prevents unrelated out-of-scope queries from bypassing
+  /// abstention just because rank #1 always gets `1 / (rrfK + 1)`).
+  final double minVectorScore;
 
   List<RetrievedShloka> search(
     String query, {
@@ -33,6 +39,17 @@ class HybridRetriever {
       return bm25Results.take(topK).toList(growable: false);
     }
 
+    final queryTokenCount = Bm25Retriever.tokenize(query).toSet().length;
+    final filteredBm25 = queryTokenCount < 3
+        ? bm25Results
+        : bm25Results.where((item) {
+            // Drop single-word stray BM25 hits (e.g. "butter" in "recipe for
+            // paneer butter masala") when most of the question matched nothing.
+            if (item.score >= 9.0) return true;
+            return item.matchedTerms.length >= 2 ||
+                (item.matchedTerms.length / queryTokenCount) >= 0.34;
+          }).toList(growable: false);
+
     final authorFilter = VectorRetriever.detectAuthorFilter(query);
     final chapterFilter = Bm25Retriever.extractChapterReference(query);
     final vectorMatches = vector.search(
@@ -44,8 +61,8 @@ class HybridRetriever {
     final rrfScores = <String, double>{};
     final shlokaByKey = <String, RetrievedShloka>{};
 
-    for (var i = 0; i < bm25Results.length; i++) {
-      final item = bm25Results[i];
+    for (var i = 0; i < filteredBm25.length; i++) {
+      final item = filteredBm25[i];
       final key = '${item.chapterNumber}.${item.shloka.verseNumber ?? 0}';
       shlokaByKey[key] = item;
       rrfScores[key] = (rrfScores[key] ?? 0.0) + (1.0 / (rrfK + i + 1));
@@ -56,6 +73,7 @@ class HybridRetriever {
     final seenVectorVerses = <String>{};
     var vectorRank = 0;
     for (final match in vectorMatches) {
+      if (match.score < minVectorScore) continue;
       final key = '${match.chapterNumber}.${match.verseNumber}';
       if (match.verseNumber == 0 || !seenVectorVerses.add(key)) continue;
       vectorRank++;

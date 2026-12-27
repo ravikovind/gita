@@ -1035,7 +1035,11 @@ class _ReasoningTrace extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final retMs = message.retrievalMs;
     final genMs = message.generationMs;
-    final isCached = !isStreaming && genMs == 0 && message.text.isNotEmpty;
+    final isCached = !isStreaming &&
+        engineName != 'Retrieval Mode' &&
+        genMs == 0 &&
+        message.citations.isNotEmpty &&
+        message.text.isNotEmpty;
 
     final l10n = AppLocalizations.of(context);
     final headerText = isStreaming
