@@ -1,0 +1,26 @@
+[
+  {
+    "turns": 10,
+    "answered": 8,
+    "abstained": 2,
+    "offtopic_leaked": 0,
+    "hallucinated": 1,
+    "max_prompt_chars": 1643
+  },
+  {
+    "turns": 50,
+    "answered": 44,
+    "abstained": 6,
+    "offtopic_leaked": 0,
+    "hallucinated": 9,
+    "max_prompt_chars": 1643
+  },
+  {
+    "turns": 100,
+    "answered": 89,
+    "abstained": 11,
+    "offtopic_leaked": 0,
+    "hallucinated": 11,
+    "max_prompt_chars": 1643
+  }
+]

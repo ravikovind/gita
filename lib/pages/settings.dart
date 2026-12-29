@@ -7,6 +7,7 @@ import 'package:gita/core/route/routes.dart';
 import 'package:gita/core/utils/contants.dart';
 import 'package:gita/core/utils/extenstions.dart';
 import 'package:gita/core/utils/theme.dart';
+import 'package:gita/core/widgets/info_page_widgets.dart';
 import 'package:gita/l10n/app_localizations.dart';
 import 'package:gita/localization/localization_bloc.dart';
 import 'package:gita/rag/bloc/rag_bloc.dart';
@@ -317,6 +318,7 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
             const _LocalAiAndSearchTile(),
+            const GitaFaqsExpansionTile(),
             ListTile(
               title: Text(
                 AppLocalizations.of(context)?.about ?? "About",

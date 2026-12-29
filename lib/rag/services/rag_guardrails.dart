@@ -84,7 +84,9 @@ class RagGuardrails {
     List<RetrievedShloka> retrieved, {
     required bool isRrfScore,
     int queryTokenCount = 0,
+    bool hasGlossaryFacts = false,
   }) {
+    if (hasGlossaryFacts) return true;
     if (retrieved.isEmpty) return false;
     final top = retrieved.first;
     final threshold = isRrfScore ? minRrfScore : minBm25Score;
@@ -155,7 +157,7 @@ class RagGuardrails {
   );
 
   static final RegExp _greetingPattern = RegExp(
-    r'^(?:hi|hello|hey(?:\s+\w+)?|namaste|namaskar|pranam|hare\s+krishna|'
+    r'^(?:(?:hi|hello|hey|namaste|namaskar|pranam)(?:\s+\w+)?|hare\s+krishna|'
     r'radhe\s+radhe|jai\s+shri\s+krishna|good\s+(?:morning|afternoon|evening))[\s!.,?]*$',
     caseSensitive: false,
   );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -182,6 +184,189 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _showAiGuideSheet(BuildContext context, RagState ragState) async {
+    const manager = EdgeAiModelManager();
+    final installedLlms = <String>{};
+    final installedEmbedders = <String>{};
+    for (final p in EdgeAiModelPreset.presets) {
+      if (await manager.isInstalled(p)) installedLlms.add(p.id);
+    }
+    for (final p in EdgeAiEmbedderPreset.presets) {
+      if (await manager.isEmbedderInstalled(p)) installedEmbedders.add(p.id);
+    }
+    if (!context.mounted) return;
+
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final usingLlm =
+        ragState.useLocalLlm && ragState.engineName != 'Retrieval Mode';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetCtx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.78,
+        minChildSize: 0.45,
+        maxChildSize: 0.92,
+        builder: (_, scrollController) => ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.sparkles, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'How Gita AI & Search Works',
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(sheetCtx),
+                  icon: const Icon(LucideIcons.x),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Card(
+              elevation: 0,
+              color: colors.primaryContainer.withValues(alpha: 0.35),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Current Setup',
+                            style: textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(sheetCtx);
+                            _showEngineSwitcher(context, ragState);
+                          },
+                          child: const Text('Switch Mode'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Answer Mode: ${usingLlm ? ragState.engineName : 'Retrieval Mode (Instant)'}',
+                    ),
+                    Text(
+                      'Search: ${installedEmbedders.isNotEmpty && ragState.hasVectorIndex ? 'Hybrid BM25 + Vector Search' : 'BM25 + Glossary (0 MB)'}',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '1. Modes & When to Use',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            const ListTile(
+              dense: true,
+              leading: Icon(LucideIcons.zap),
+              title: Text('Retrieval Mode (0 MB • ~1ms)'),
+              subtitle: Text(
+                'Best for fast, exact shloka & character lookup on any device with zero extra downloads.',
+              ),
+            ),
+            const ListTile(
+              dense: true,
+              leading: Icon(LucideIcons.search),
+              title: Text('Smart Semantic Search (210–310 MB)'),
+              subtitle: Text(
+                'Finds shlokas by meaning & paraphrases (even without exact words). Everything runs offline.',
+              ),
+            ),
+            const ListTile(
+              dense: true,
+              leading: Icon(LucideIcons.cpu),
+              title: Text('Local AI / Small LLM (271 MB–3.1 GB)'),
+              subtitle: Text(
+                'Writes natural conversational summaries from retrieved shlokas. First question after launch may take extra seconds to load the model into memory.',
+              ),
+            ),
+            const Divider(height: 24),
+            Text(
+              '2. Available Embedding Models',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            ...EdgeAiEmbedderPreset.presets.map((p) {
+              final installed = installedEmbedders.contains(p.id);
+              return ListTile(
+                dense: true,
+                title: Text(p.displayName),
+                subtitle: Text(
+                  '${p.approximateSize} • ${p.dimensions}d — ${p.description}',
+                ),
+                trailing: installed
+                    ? Text(
+                        'Installed',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    : null,
+              );
+            }),
+            const Divider(height: 24),
+            Text(
+              '3. Available AI Models (Local LLM)',
+              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            ...EdgeAiModelPreset.presets.map((p) {
+              final installed = installedLlms.contains(p.id);
+              final isActive = usingLlm && ragState.selectedModelId == p.id;
+              return ListTile(
+                dense: true,
+                title: Text(p.displayName),
+                subtitle: Text(
+                  '${p.approximateSize} • ${p.recommendedRam} — ${p.description}',
+                ),
+                trailing: isActive || installed
+                    ? Text(
+                        isActive ? 'Active' : 'Installed',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    : null,
+              );
+            }),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.pop(sheetCtx);
+                context.pushNamed(kSettingsRoute);
+              },
+              icon: const Icon(LucideIcons.settings, size: 16),
+              label: const Text('Download or Manage Models in Settings'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _showSessionsSheet(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -258,26 +443,17 @@ class _AskGitaPageState extends State<AskGitaPage> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: AppBar(
           actions: [
-            BlocBuilder<RagBloc, RagState>(
-              builder: (context, state) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ActionChip(
-                  avatar: const Icon(LucideIcons.sparkles, size: 16),
-                  label: Text(state.engineName),
-                  onPressed: () => _showEngineSwitcher(context, state),
-                ),
-              ),
-            ),
             IconButton(
-              tooltip: 'New chat',
-              onPressed: () =>
-                  context.read<RagBloc>().add(const NewRagSession()),
-              icon: const Icon(LucideIcons.square_pen),
-            ),
-            IconButton(
-              tooltip: 'Conversations',
+              tooltip: 'New chat & history',
               onPressed: () => _showSessionsSheet(context),
               icon: const Icon(LucideIcons.clock),
+            ),
+            BlocBuilder<RagBloc, RagState>(
+              builder: (context, state) => IconButton(
+                tooltip: 'AI & Search Guide',
+                onPressed: () => _showAiGuideSheet(context, state),
+                icon: const Icon(LucideIcons.info),
+              ),
             ),
           ],
         ),
@@ -651,6 +827,13 @@ class _MessageBubble extends StatelessWidget {
                                 .textTheme
                                 .bodyMedium
                                 ?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                          const SizedBox(width: 6),
+                          _LiveElapsedText(
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: colors.primary),
                           ),
                           _BlinkingCursor(color: colors.primary),
                         ],
@@ -1089,32 +1272,116 @@ class _ReasoningTrace extends StatelessWidget {
           ),
           if (isStreaming || retMs != null) ...[
             const SizedBox(height: 4),
-            Text(
-              retMs == null
-                  ? '• search_gita(topK: 4)'
-                  : '✓ search_gita → ${message.citations.map((c) => c.citation).join(', ')} (${_fmtMs(retMs)})',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.6,
-                    wordSpacing: 1.6,
-                    color: colors.onSurfaceVariant,
+            if (retMs == null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '• search_gita(topK: 4) • ',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            letterSpacing: 1.6,
+                            wordSpacing: 1.6,
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
                   ),
-            ),
-            if (retMs != null)
+                  _LiveElapsedText(
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          letterSpacing: 1.6,
+                          color: colors.primary,
+                        ),
+                  ),
+                ],
+              )
+            else
               Text(
-                isStreaming
-                    ? (message.text.isEmpty
-                        ? '• $engineName.prefill()'
-                        : '• $engineName.stream(${_fmtMs(genMs ?? 0)})')
-                    : '✓ $engineName (${_fmtMs(genMs ?? 0)})',
+                '✓ search_gita → ${message.citations.map((c) => c.citation).join(', ')} (${_fmtMs(retMs)})',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       letterSpacing: 1.6,
                       wordSpacing: 1.6,
                       color: colors.onSurfaceVariant,
                     ),
               ),
+            if (retMs != null)
+              isStreaming
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            message.text.isEmpty
+                                ? '• $engineName.prefill() • '
+                                : '• $engineName.stream() • ',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  letterSpacing: 1.6,
+                                  wordSpacing: 1.6,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                        _LiveElapsedText(
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    letterSpacing: 1.6,
+                                    color: colors.primary,
+                                  ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      '✓ $engineName (${_fmtMs(genMs ?? 0)})',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            letterSpacing: 1.6,
+                            wordSpacing: 1.6,
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
           ],
         ],
       ),
     );
+  }
+}
+
+class _LiveElapsedText extends StatefulWidget {
+  const _LiveElapsedText({this.style});
+
+  final TextStyle? style;
+
+  @override
+  State<_LiveElapsedText> createState() => _LiveElapsedTextState();
+}
+
+class _LiveElapsedTextState extends State<_LiveElapsedText> {
+  final Stopwatch _stopwatch = Stopwatch()..start();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _stopwatch.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final secs = (_stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1);
+    return Text('${secs}s', style: widget.style);
   }
 }

@@ -21,7 +21,7 @@ class RagPromptBuilder {
       'Rules:\n'
       '1. Answer in plain, natural prose (no markdown bold/headings, no "---" dividers, no closing filler like "Let me know...").\n'
       '2. Never copy-paste raw verse text or list verses at the end—cite ONLY the exact retrieved [BG chapter.verse] tags inline.\n'
-      '3. Rely ONLY on Verified Facts and Retrieved Verses below. Never guess or invent meanings for Sanskrit words, names, or relationships.\n'
+      '3. Copy definitions and relationships accurately from Verified Facts and Retrieved Verses below—never alter or invent family relationships, Sanskrit meanings, or names.\n'
       '4. Use Recent Conversation to understand follow-up questions.\n'
       '5. Always match the language of the Current Question (English if English, Hindi Devanagari if Hindi, or Hinglish if asked in Hinglish).\n'
       '6. If the Current Question is unrelated to the Bhagavad Gita (cooking, recipes, coding, sports, weather, news), reply ONLY with: "I can only answer questions about the Srimad Bhagavad Gita." Never answer from outside knowledge.';

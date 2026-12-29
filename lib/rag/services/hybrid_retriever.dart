@@ -39,17 +39,6 @@ class HybridRetriever {
       return bm25Results.take(topK).toList(growable: false);
     }
 
-    final queryTokenCount = Bm25Retriever.tokenize(query).toSet().length;
-    final filteredBm25 = queryTokenCount < 3
-        ? bm25Results
-        : bm25Results.where((item) {
-            // Drop single-word stray BM25 hits (e.g. "butter" in "recipe for
-            // paneer butter masala") when most of the question matched nothing.
-            if (item.score >= 9.0) return true;
-            return item.matchedTerms.length >= 2 ||
-                (item.matchedTerms.length / queryTokenCount) >= 0.34;
-          }).toList(growable: false);
-
     final authorFilter = VectorRetriever.detectAuthorFilter(query);
     final chapterFilter = Bm25Retriever.extractChapterReference(query);
     final vectorMatches = vector.search(
@@ -58,6 +47,21 @@ class HybridRetriever {
       authorFilter: authorFilter,
       chapterFilter: chapterFilter,
     );
+    final hasStrongVector =
+        vectorMatches.isNotEmpty && vectorMatches.first.score >= minVectorScore;
+
+    final queryTokenCount = Bm25Retriever.tokenize(query).toSet().length;
+    final filteredBm25 = queryTokenCount < 3
+        ? bm25Results
+        : bm25Results.where((item) {
+            // Drop single-word stray BM25 hits (e.g. "home" in "how to make
+            // masala dosa at home") when semantic search also disagrees.
+            if (item.matchedTerms.length >= 2 ||
+                (item.matchedTerms.length / queryTokenCount) >= 0.34) {
+              return true;
+            }
+            return item.score >= 45.0 || (item.score >= 9.0 && hasStrongVector);
+          }).toList(growable: false);
     final rrfScores = <String, double>{};
     final shlokaByKey = <String, RetrievedShloka>{};
 

@@ -100,6 +100,15 @@ void main() {
         ),
         isTrue,
       );
+
+      expect(
+        RagGuardrails.hasSufficientContext(
+          const <RetrievedShloka>[],
+          isRrfScore: true,
+          hasGlossaryFacts: true,
+        ),
+        isTrue,
+      );
     });
   });
 

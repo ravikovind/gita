@@ -343,10 +343,13 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       // Low-confidence abstention guardrail (avoid feeding weak matches to LLM).
       final usingRrf = queryEmbedding != null && _vector.isLoaded;
       final queryTokenCount = Bm25Retriever.tokenize(retrievalQuery).toSet().length;
+      final hasGlossaryFacts =
+          RagPromptBuilder.matchGlossaryFacts(question).isNotEmpty;
       if (!RagGuardrails.hasSufficientContext(
         retrieved,
         isRrfScore: usingRrf,
         queryTokenCount: queryTokenCount,
+        hasGlossaryFacts: hasGlossaryFacts,
       )) {
         final abstainText = RagGuardrails.abstentionMessage(
           languageCode: effectiveLang,
@@ -394,11 +397,15 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         style: state.answerStyle,
       );
 
+      final activeEngine = _isPersonLookup(question) && hasGlossaryFacts
+          ? const RetrievalOnlyEngine()
+          : _engine;
+
       final genWatch = Stopwatch()..start();
       final buffer = StringBuffer();
       int? ttftMs;
       var tokenCount = 0;
-      await for (final chunk in _engine.generate(
+      await for (final chunk in activeEngine.generate(
         prompt: prompt,
         retrieved: retrieved,
         languageCode: effectiveLang,
@@ -416,7 +423,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           .map((r) => '${r.chapterNumber}.${r.shloka.verseNumber ?? 0}')
           .toList(growable: false);
       final rawAnswer = buffer.toString();
-      final finalAnswer = _engine.name == 'Retrieval Mode'
+      final finalAnswer = activeEngine.name == 'Retrieval Mode'
           ? rawAnswer
           : RagGuardrails.applyCitationNote(
               rawAnswer,
@@ -519,6 +526,15 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       r'example|detail|elaborate|explain|meaning|why|how\s+so|what\s+about|'
       r'iska|uska|isse|usse|aur|phir|samjhao|matlab|fir)\b',
     ).hasMatch(low);
+  }
+
+  static bool _isPersonLookup(String question) {
+    final lower = question.trim().toLowerCase();
+    return RegExp(
+      r'^(?:who\s+(?:is|was)\b|tell\s+me\s+about\b|about\b)|'
+      r'\b(?:kaun|kon)\s+(?:hai|tha|the)\b|कौन\s+(?:है|हैं|था|थे)',
+      caseSensitive: false,
+    ).hasMatch(lower);
   }
 
   static List<RagHistoryTurn> _extractRecentHistory(

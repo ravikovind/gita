@@ -23,16 +23,29 @@
 
 - **Complete Scripture:** All 18 chapters and 700+ verses in Sanskrit, Hindi, and English with translations and commentaries.
 - **Gita AI (Local-First RAG):**
-  - Hybrid **BM25 + vector semantic search** (`gita/embeddings.bin`) grounded in Bhagavad Gita verses.
-  - Optional **on-device LLM inference** on mobile & desktop via `flutter_edge_ai` (`llama.cpp` + `LiteRT-LM`) — runs offline with no cloud AI API keys.
-  - Ask in English, Hindi, or Hinglish with multi-session chat history and cached responses stored locally with encrypted `HydratedBloc`.
+  - Hybrid **BM25 + vector semantic search** (`gita/embeddings_v2.bin` 512d + `gita/rag_config.json` with 1,465 glossary entries & 203 synonym groups) grounded in all 701 Bhagavad Gita shlokas.
+  - Optional **on-device LLM inference** on mobile & desktop via `flutter_edge_ai` (`llama.cpp` + `LiteRT-LM`) — runs 100% offline with zero cloud AI API keys.
+  - Ask in English, Hindi, or Hinglish with multi-session chat history, Semantic Cache, and guardrails stored locally with encrypted `HydratedBloc`.
 - **Voice Input & Read Aloud:** Native speech-to-text (`speech_to_text`) and text-to-speech (`flutter_tts` on Android/iOS/macOS/Windows, Web Speech API on Web). *(Voice I/O is disabled on Linux desktop builds.)*
 - **Customization & Sharing:** Adjustable reading font sizes, light/dark themes, bookmarks, search, and shareable verse/AI cards.
-- **WebAssembly & SEO:** Compiled with Flutter Wasm (`--wasm`) and 720 pre-rendered static SEO route pages (`snap/
-├── gui/                     # Snap Store desktop entry & icon
-└── snapcraft.yaml           # core24 strict Snap recipe (dump plugin)
-tool/prerender_seo.js`) deployed to Firebase Hosting.
+- **WebAssembly & SEO:** Compiled with Flutter Wasm (`--wasm`) and pre-rendered static SEO route pages (`tool/prerender_seo.js`) deployed to Firebase Hosting.
 - **Privacy-First:** Free, no ads, no accounts, and no Advertising ID collection in current builds. Crash diagnostics use Firebase Crashlytics (anonymous, auto-deleted within 90 days).
+
+---
+
+## How to Use Gita AI & RAG
+
+Gita AI works completely offline on your device in 3 optional tiers (configure in **Settings → Smart Search & Local AI**, or tap the **info (`i`)** icon in **Ask Gita**):
+
+1. **Instant Retrieval Mode (`0 MB` extra download • `~1ms`):**
+   - Ready out of the box on every device. Great for exact verses (`2.47`, `BG 18.66`), character bios (`Who is Karna?`, `Who is Vidura?`), and fast keyword/synonym lookup.
+2. **Smart Semantic Search (`EmbeddingGemma 2` • `210–310 MB`):**
+   - Optional ungated GGUF embedder (`Q4_K_XL` ~210 MB or `Q8_0` ~310 MB). Understands meaning and paraphrases (e.g., *"how to deal with anxiety"*) even when your exact words are not in the verse.
+3. **Local AI / Small LLM (`271 MB – 3.1 GB`, picked by phone RAM):**
+   - **2GB+ RAM:** `SmolLM2 360M` (~271 MB, fastest English) or `Qwen3 0.6B` (~400 MB, EN + HI).
+   - **3GB+ RAM:** `Google Gemma 3 1B` (~550 MB LiteRT-LM / ~806 MB GGUF) or `Meta Llama 3.2 1B` (~808 MB).
+   - **4GB–6GB+ RAM:** `Qwen3 1.7B` (~1.28 GB, EN + HI) or `Google Gemma 4 E2B` (~1.9 GB LiteRT-LM / ~3.1 GB GGUF, highest quality).
+   - If multiple models are downloaded, the app automatically selects the best one on startup. The first question after launch loads the model into memory; follow-up answers and cached queries run faster. Always tap **Sources** below an answer to read the original Sanskrit, Hindi, and English shloka.
 
 ---
 
@@ -59,16 +72,16 @@ tool/prerender_seo.js`) deployed to Firebase Hosting.
 
 ## Supported Platforms & CI/CD
 
-Powered by a single unified 4-job workflow ([`.github/workflows/release.yml`](.github/workflows/release.yml)) sharing [`.github/actions/setup-flutter/action.yml`](.github/actions/setup-flutter/action.yml) (see [CI/CD HLD](.github/CICD_HLD.md)):
+Powered by modular per-platform workflows under `.github/workflows/` driven by [`distribution/release.yaml`](distribution/release.yaml) and [`tool/parse_release_yaml.py`](tool/parse_release_yaml.py):
 
-| Platform | Distribution / Status | CI/CD Job |
+| Platform | Distribution / Status | Workflow |
 | --- | --- | --- |
-| **Android** | [Google Play (`com.gita`)](https://play.google.com/store/apps/details?id=com.gita) & [GitHub Release APK](https://github.com/ravikovind/gita/releases/latest) | `linux-android` (`ubuntu-24.04`) |
-| **Linux (x64)** | [Snap Store (`gita`)](https://snapcraft.io/gita) & [Direct tarball](https://github.com/ravikovind/gita/releases/latest/download/gita-linux-x64.tar.gz) | `linux-android` (`ubuntu-24.04`) |
-| **Web (Wasm)** | Live on [shrimadbhagavadgita.web.app](https://shrimadbhagavadgita.web.app) & [bhagavad-gita-india.web.app](https://bhagavad-gita-india.web.app) | `web` (`ubuntu-latest`) |
-| **Windows (x64)** | [Direct zip (`gita-windows-x64.zip`)](https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip) | `windows` (`windows-latest`) |
-| **macOS (14.0+)** | [Direct zip (`gita-macos.zip`, unsigned)](https://github.com/ravikovind/gita/releases/latest/download/gita-macos.zip) | `ios-macos` (`macos-latest`) |
-| **iOS** | Unsigned CI artifact (`gita-ios-unsigned.ipa`) | `ios-macos` (`macos-latest`) |
+| **CI (Checks)** | `flutter analyze && flutter test` on `main` pushes & PRs | [`ci.yml`](.github/workflows/ci.yml) |
+| **Android** | [Google Play (`com.gita`)](https://play.google.com/store/apps/details?id=com.gita) & split-per-ABI GitHub Release APKs | [`release-android.yml`](.github/workflows/release-android.yml) |
+| **Linux (x64)** | [Snap Store (`gita`)](https://snapcraft.io/gita) & [Direct tarball](https://github.com/ravikovind/gita/releases/latest/download/gita-linux-x64.tar.gz) | [`release-linux.yml`](.github/workflows/release-linux.yml) |
+| **Web (Wasm)** | Live on [shrimadbhagavadgita.web.app](https://shrimadbhagavadgita.web.app) & [bhagavad-gita-india.web.app](https://bhagavad-gita-india.web.app) | [`release-web.yml`](.github/workflows/release-web.yml) |
+| **Windows (x64)** | [Direct zip (`gita-windows-x64.zip`)](https://github.com/ravikovind/gita/releases/latest/download/gita-windows-x64.zip) | [`release-windows.yml`](.github/workflows/release-windows.yml) |
+| **macOS & iOS** | [`gita-macos.zip`](https://github.com/ravikovind/gita/releases/latest/download/gita-macos.zip) (unsigned) & `gita-ios-unsigned.ipa` | [`release-apple.yml`](.github/workflows/release-apple.yml) |
 
 ### Install on Linux (Snap)
 

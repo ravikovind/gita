@@ -88,14 +88,16 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
         run: flutter build appbundle --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
 
-      - name: Build Android APK
+      - name: Build Android APK (split per ABI)
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false -Dkotlin.daemon.jvm.options=-Xmx1024m
         run: |
           mkdir -p dist
-          flutter build apk --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            "dist/Gita-${{ needs.check.outputs.version }}.apk"
+          flutter build apk --split-per-abi --release --build-name="${{ needs.check.outputs.version }}" --build-number="${{ needs.check.outputs.build_number }}"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi=$(basename "$apk" | sed 's/^app-//;s/-release\.apk$//')
+            cp "$apk" "dist/Gita-${{ needs.check.outputs.version }}-${abi}.apk"
+          done
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4

@@ -1,4 +1,4 @@
-version: 25.1.0+35
+version: 25.1.1+36
 
 platforms:
   web:
@@ -6,7 +6,7 @@ platforms:
   android:
     enabled: true
     track: internal # internal | alpha | beta | production
-    publish_playstore: false
+    publish_playstore: true
   linux:
     enabled: true
     publish_snap: true
