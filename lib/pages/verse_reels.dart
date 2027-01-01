@@ -41,9 +41,16 @@ class _ReelItem {
   final Shloka shloka;
 }
 
-/// A vertically swipeable, auto-advancing feed of verses: animated
-/// background, narrated translation, and a share-as-image shortcut on
-/// each card. The short-form-video ("Reels") pattern applied to verses.
+List<_ReelItem> _flattenItems(List<Chapter> chapters) => [
+      for (final chapter in chapters)
+        for (final shloka in chapter.shlokas) _ReelItem(chapter, shloka),
+    ];
+
+/// An Instagram-Stories-style feed of verses: tap the right side to go
+/// to the next verse, the left side for the previous one, narrated
+/// auto-advancing cards, looping from the last verse (chapter 18) back
+/// to the first (chapter 1) and vice versa. Resumes from the last verse
+/// seen across app restarts.
 class VerseReelsPage extends StatefulWidget {
   const VerseReelsPage({super.key});
 
@@ -52,9 +59,29 @@ class VerseReelsPage extends StatefulWidget {
 }
 
 class _VerseReelsPageState extends State<VerseReelsPage> {
-  final _pageController = PageController();
+  late final PageController _pageController;
   final _voiceOutput = VoiceOutputService();
-  int _currentIndex = 0;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    final gitaState = context.read<GitaBloc>().state;
+    final items = _flattenItems(gitaState.chapters);
+    var initialIndex = 0;
+    final lastChapter = gitaState.lastReelChapter;
+    final lastVerse = gitaState.lastReelVerse;
+    if (lastChapter != null && lastVerse != null) {
+      final idx = items.indexWhere(
+        (i) =>
+            i.chapter.chapterNumber == lastChapter &&
+            i.shloka.verseNumber == lastVerse,
+      );
+      if (idx != -1) initialIndex = idx;
+    }
+    _currentIndex = initialIndex;
+    _pageController = PageController(initialPage: initialIndex);
+  }
 
   @override
   void dispose() {
@@ -63,22 +90,47 @@ class _VerseReelsPageState extends State<VerseReelsPage> {
     super.dispose();
   }
 
-  void _advance(int itemCount) {
-    if (_currentIndex >= itemCount - 1) return;
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOut,
-    );
+  void _goTo(int index, int itemCount) {
+    if (itemCount == 0) return;
+    final wrapped = index < 0
+        ? itemCount - 1
+        : index >= itemCount
+            ? 0
+            : index;
+    if ((wrapped - _currentIndex).abs() <= 1) {
+      if (wrapped > _currentIndex) {
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _pageController.previousPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    } else {
+      // Looping from the last item to the first (or vice-versa): jump
+      // instead of animating through every verse in between.
+      _pageController.jumpToPage(wrapped);
+    }
+  }
+
+  void _onPageChanged(int index, List<_ReelItem> items) {
+    setState(() => _currentIndex = index);
+    final item = items[index];
+    final chapter = item.chapter.chapterNumber;
+    final verse = item.shloka.verseNumber;
+    if (chapter != null && verse != null) {
+      context.read<GitaBloc>().add(ReelPositionSaved(chapter, verse));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
     final chapters = context.watch<GitaBloc>().state.chapters;
-    final items = <_ReelItem>[
-      for (final chapter in chapters)
-        for (final shloka in chapter.shlokas) _ReelItem(chapter, shloka),
-    ];
+    final items = _flattenItems(chapters);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -88,19 +140,20 @@ class _VerseReelsPageState extends State<VerseReelsPage> {
               children: [
                 PageView.builder(
                   controller: _pageController,
-                  scrollDirection: Axis.vertical,
+                  scrollDirection: Axis.horizontal,
                   itemCount: items.length,
-                  onPageChanged: (index) =>
-                      setState(() => _currentIndex = index),
+                  onPageChanged: (index) => _onPageChanged(index, items),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     return _ReelCard(
-                      key: ValueKey('${item.chapter.chapterNumber}-${item.shloka.verseNumber}'),
+                      key: ValueKey(
+                          '${item.chapter.chapterNumber}-${item.shloka.verseNumber}'),
                       item: item,
                       locale: locale,
                       isActive: index == _currentIndex,
                       voiceOutput: _voiceOutput,
-                      onFinished: () => _advance(items.length),
+                      onAdvance: () => _goTo(_currentIndex + 1, items.length),
+                      onBack: () => _goTo(_currentIndex - 1, items.length),
                     );
                   },
                 ),
@@ -127,14 +180,16 @@ class _ReelCard extends StatefulWidget {
     required this.locale,
     required this.isActive,
     required this.voiceOutput,
-    required this.onFinished,
+    required this.onAdvance,
+    required this.onBack,
   });
 
   final _ReelItem item;
   final Locale locale;
   final bool isActive;
   final VoiceOutputService voiceOutput;
-  final VoidCallback onFinished;
+  final VoidCallback onAdvance;
+  final VoidCallback onBack;
 
   @override
   State<_ReelCard> createState() => _ReelCardState();
@@ -150,7 +205,7 @@ class _ReelCardState extends State<_ReelCard>
     vsync: this,
     duration: const Duration(seconds: 10),
   )..addStatusListener((status) {
-      if (status == AnimationStatus.completed) widget.onFinished();
+      if (status == AnimationStatus.completed) widget.onAdvance();
     });
 
   bool _paused = false;
@@ -204,6 +259,29 @@ class _ReelCardState extends State<_ReelCard>
     });
   }
 
+  void _holdPause() {
+    if (_paused) return;
+    setState(() => _paused = true);
+    _progress.stop();
+    widget.voiceOutput.stop();
+  }
+
+  void _holdResume() {
+    if (!_paused) return;
+    setState(() => _paused = false);
+    _progress.forward();
+  }
+
+  /// Instagram-Stories-style tap zones: left third goes back, the rest
+  /// advances. Holding down pauses the timer and narration.
+  void _handleTapUp(TapUpDetails details, double width) {
+    if (details.localPosition.dx < width * 0.3) {
+      widget.onBack();
+    } else {
+      widget.onAdvance();
+    }
+  }
+
   @override
   void dispose() {
     _kenBurns.dispose();
@@ -222,7 +300,10 @@ class _ReelCardState extends State<_ReelCard>
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _togglePause,
+      onTapUp: (details) =>
+          _handleTapUp(details, MediaQuery.sizeOf(context).width),
+      onLongPressStart: (_) => _holdPause(),
+      onLongPressEnd: (_) => _holdResume(),
       child: Stack(
         fit: StackFit.expand,
         children: [

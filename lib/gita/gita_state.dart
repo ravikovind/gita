@@ -6,6 +6,8 @@ class GitaState extends Equatable {
     this.chapters = const <Chapter>[],
     this.completed = const <int, List<int>>{},
     this.error,
+    this.lastReelChapter,
+    this.lastReelVerse,
   });
   final bool busy;
   final List<Chapter> chapters;
@@ -16,6 +18,10 @@ class GitaState extends Equatable {
   /// load succeeded.
   final String? error;
 
+  /// Last verse shown in Verse Reels, so reopening it resumes there.
+  final int? lastReelChapter;
+  final int? lastReelVerse;
+
   /// copyWith method is used to create a new instance of GitaState
   /// with the updated values.
   GitaState copyWith({
@@ -24,12 +30,16 @@ class GitaState extends Equatable {
     Map<int, List<int>>? completed,
     String? error,
     bool clearError = false,
+    int? lastReelChapter,
+    int? lastReelVerse,
   }) {
     return GitaState(
       busy: busy ?? this.busy,
       chapters: chapters ?? this.chapters,
       completed: completed ?? this.completed,
       error: clearError ? null : (error ?? this.error),
+      lastReelChapter: lastReelChapter ?? this.lastReelChapter,
+      lastReelVerse: lastReelVerse ?? this.lastReelVerse,
     );
   }
 
@@ -45,6 +55,8 @@ class GitaState extends Equatable {
             ),
           ) ??
           <int, List<int>>{},
+      lastReelChapter: json['lastReelChapter'] as int?,
+      lastReelVerse: json['lastReelVerse'] as int?,
     );
   }
 
@@ -61,6 +73,8 @@ class GitaState extends Equatable {
           e,
         ),
       ),
+      if (lastReelChapter != null) 'lastReelChapter': lastReelChapter,
+      if (lastReelVerse != null) 'lastReelVerse': lastReelVerse,
     };
   }
 
@@ -70,5 +84,7 @@ class GitaState extends Equatable {
         chapters,
         completed,
         error,
+        lastReelChapter,
+        lastReelVerse,
       ];
 }

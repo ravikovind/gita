@@ -17,6 +17,12 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
     on<Chapters>(_onChapters);
     on<MarkedAsRead>(_onRead);
     on<MarkedAsUnRead>(_onUnRead);
+    on<ReelPositionSaved>(
+      (event, emit) => emit(state.copyWith(
+        lastReelChapter: event.chapter,
+        lastReelVerse: event.verse,
+      )),
+    );
   }
 
   final Repository repository;
