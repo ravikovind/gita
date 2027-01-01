@@ -37,6 +37,7 @@ class HomePage extends StatelessWidget {
               LucideIcons.clapperboard,
             ),
           ),
+          const SizedBox(width: 8),
           IconButton.outlined(
             onPressed: () => context.pushNamed(
               kSettingsRoute,
