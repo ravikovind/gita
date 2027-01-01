@@ -8,8 +8,11 @@ import 'package:gita/data/models/shloka.dart';
 import 'package:gita/gita/gita_bloc.dart';
 import 'package:gita/l10n/app_localizations.dart';
 import 'package:gita/widgets/not_found.dart';
+import 'package:gita/widgets/share_card_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+
+enum _ShareAction { image, text }
 
 class ShlokaPage extends StatelessWidget {
   const ShlokaPage({
@@ -79,9 +82,9 @@ class ShlokaPage extends StatelessWidget {
           ),
 
           /// share button
-          IconButton(
+          PopupMenuButton<_ShareAction>(
             icon: const Icon(LucideIcons.share),
-            onPressed: () async {
+            onSelected: (action) async {
               final url =
                   'https://shrimadbhagavadgita.web.app/chapter/$number/verse/$verse';
               final title = shloka.metaOf(locale);
@@ -93,6 +96,20 @@ class ShlokaPage extends StatelessWidget {
                           shloka.englishmeaning ??
                           ''))
                   .trim();
+
+              if (action == _ShareAction.image) {
+                await ShareCardSheet.show(
+                  context,
+                  reference: 'Chapter $number · Verse $verse',
+                  sanskrit: sanskrit,
+                  translation: translation,
+                  footer: 'Shared via Gita AI',
+                  fileName: 'gita-$number-$verse.png',
+                  shareText: url,
+                );
+                return;
+              }
+
               final shareText = [
                 title,
                 if (sanskrit.isNotEmpty) '',
@@ -119,6 +136,28 @@ class ShlokaPage extends StatelessWidget {
                 ShareParams(text: shareText, subject: title),
               );
             },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: _ShareAction.image,
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.image),
+                    SizedBox(width: 12.0),
+                    Text('Share as image'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: _ShareAction.text,
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.type),
+                    SizedBox(width: 12.0),
+                    Text('Share as text'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),

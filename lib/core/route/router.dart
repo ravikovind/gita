@@ -9,6 +9,7 @@ import 'package:gita/pages/privacy_policy.dart';
 import 'package:gita/pages/settings.dart';
 import 'package:gita/pages/shloka.dart';
 import 'package:gita/pages/terms_n_conditions.dart';
+import 'package:gita/pages/verse_reels.dart';
 import 'package:go_router/go_router.dart';
 
 import 'routes.dart';
@@ -99,6 +100,11 @@ class AppRouter {
               path: kDownloadRoute,
               name: kDownloadRoute,
               builder: (context, state) => const DownloadPage(),
+            ),
+            GoRoute(
+              path: kReelsRoute,
+              name: kReelsRoute,
+              builder: (context, state) => const VerseReelsPage(),
             ),
           ],
         ),

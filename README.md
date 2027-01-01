@@ -98,7 +98,7 @@ sudo snap install gita
 ### Prerequisites
 - Flutter SDK (Dart `>=3.0.6 <4.0.0`)
 - Node.js 20+ (Web SEO pre-rendering, Play Store scripts, `snap-x` branding)
-- **Linux desktop builds:** `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `liblzma-dev`, and `libstdc++-14-dev` (matching your GCC toolchain)
+- **Linux desktop builds:** `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, `liblzma-dev`, `libsecret-1-dev`, and `libstdc++-14-dev` (matching your GCC toolchain)
 
 ### Run & Build
 

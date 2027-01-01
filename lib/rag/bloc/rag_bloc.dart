@@ -15,6 +15,8 @@ import 'package:gita/rag/services/llm_engine.dart';
 import 'package:gita/rag/services/rag_config.dart';
 import 'package:gita/rag/services/rag_guardrails.dart';
 import 'package:gita/rag/services/rag_prompt_builder.dart';
+import 'package:gita/rag/services/rag_query_analyzer.dart';
+import 'package:gita/rag/services/rag_session_store.dart';
 import 'package:gita/rag/services/semantic_cache.dart';
 import 'package:gita/rag/services/vector_retriever.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
@@ -56,9 +58,6 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     });
   }
 
-  static const int _maxCacheEntries = 50;
-  static const int _maxSessions = 20;
-
   Bm25Retriever _retriever;
   final VectorRetriever _vector;
   late HybridRetriever _hybrid;
@@ -84,7 +83,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
                   .map(
                     (m) => m.citations.isEmpty && m.citationRefs.isNotEmpty
                         ? m.copyWith(
-                            citations: _resolveCitations(m.citationRefs),
+                            citations: RagSessionStore.resolveCitations(m.citationRefs, _retriever),
                           )
                         : m,
                   )
@@ -165,7 +164,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     final userMessage = RagMessage(isUser: true, text: question);
     final updatedMessages = <RagMessage>[...state.messages, userMessage];
 
-    final effectiveLang = _detectQuestionLanguage(
+    final effectiveLang = RagQueryAnalyzer.detectQuestionLanguage(
       question,
       fallback: event.languageCode,
     );
@@ -185,7 +184,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           generationMs: 0,
         ),
       ];
-      final saved = _upsertSession(
+      final saved = RagSessionStore.upsertSession(
         sessions: state.sessions,
         activeId: state.activeSessionId,
         messages: finalMessages,
@@ -201,11 +200,11 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       return;
     }
 
-    final history = _extractRecentHistory(state.messages, limit: 3);
+    final history = RagSessionStore.extractRecentHistory(state.messages, limit: 3);
     final isRetrievalMode = _engine.name == 'Retrieval Mode';
     final isFollowUp = !isRetrievalMode &&
         history.isNotEmpty &&
-        _looksLikeFollowUp(question);
+        RagQueryAnalyzer.looksLikeFollowUp(question);
     final prevQ = isFollowUp ? history.last.question : '';
     final scope = SemanticCache.scopePrefix(
       engineName: _engine.name,
@@ -223,7 +222,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
     );
     if (earlyHit != null) {
       final cached = earlyHit.entry;
-      final citations = _resolveCitations(cached.refs);
+      final citations = RagSessionStore.resolveCitations(cached.refs, _retriever);
       final finalMessages = <RagMessage>[
         ...updatedMessages,
         RagMessage(
@@ -235,7 +234,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           generationMs: 0,
         ),
       ];
-      final saved = _upsertSession(
+      final saved = RagSessionStore.upsertSession(
         sessions: state.sessions,
         activeId: state.activeSessionId,
         messages: finalMessages,
@@ -275,11 +274,9 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
       final retrievalQuery =
           isFollowUp ? '${history.last.question} $question' : question;
       Float32List? queryEmbedding;
-      // Golden rule: only compare query vectors against an index built with the
-      // same embedding model family (never mix Granite with EmbeddingGemma).
-      final compatibleIndex = _vector.modelId != null &&
-          _vector.modelId!.toLowerCase().contains('embeddinggemma-2');
-      if (_vector.isLoaded && compatibleIndex && _embeddingEngine.isReady) {
+      if (_vector.isLoaded &&
+          _vector.isCompatibleEmbeddingModel &&
+          _embeddingEngine.isReady) {
         try {
           final rawVec = await _embeddingEngine.embedQuery(
             retrievalQuery,
@@ -303,7 +300,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         );
         if (vectorHit != null) {
           final cached = vectorHit.entry;
-          final citations = _resolveCitations(cached.refs);
+          final citations = RagSessionStore.resolveCitations(cached.refs, _retriever);
           streamingMessages[assistantIndex] = RagMessage(
             isUser: false,
             text: cached.answer,
@@ -312,7 +309,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
             retrievalMs: retrievalWatch.elapsedMilliseconds,
             generationMs: 0,
           );
-          final saved = _upsertSession(
+          final saved = RagSessionStore.upsertSession(
             sessions: state.sessions,
             activeId: state.activeSessionId,
             messages: streamingMessages,
@@ -360,7 +357,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           retrievalMs: retrievalMs,
           generationMs: 0,
         );
-        final saved = _upsertSession(
+        final saved = RagSessionStore.upsertSession(
           sessions: state.sessions,
           activeId: state.activeSessionId,
           messages: streamingMessages,
@@ -397,7 +394,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         style: state.answerStyle,
       );
 
-      final activeEngine = _isPersonLookup(question) && hasGlossaryFacts
+      final activeEngine = RagQueryAnalyzer.isPersonLookup(question) && hasGlossaryFacts
           ? const RetrievalOnlyEngine()
           : _engine;
 
@@ -441,7 +438,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         tokenCount: tokenCount,
       );
 
-      final nextCache = _putCache(
+      final nextCache = RagSessionStore.putCache(
         state.answerCache,
         cacheKey,
         CachedRagEntry(
@@ -453,7 +450,7 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
           generationMs: generationMs,
         ),
       );
-      final saved = _upsertSession(
+      final saved = RagSessionStore.upsertSession(
         sessions: state.sessions,
         activeId: state.activeSessionId,
         messages: streamingMessages,
@@ -478,99 +475,6 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         ),
       );
     }
-  }
-
-  List<RetrievedShloka> _resolveCitations(List<String> refs) {
-    final resolved = <RetrievedShloka>[];
-    for (final ref in refs) {
-      final parts = ref.split('.');
-      if (parts.length != 2) continue;
-      final ch = int.tryParse(parts[0]);
-      final v = int.tryParse(parts[1]);
-      if (ch == null || v == null) continue;
-      final item = _retriever.getByReference(ch, v);
-      if (item != null) resolved.add(item);
-    }
-    return resolved;
-  }
-
-  static String _detectQuestionLanguage(
-    String question, {
-    required String fallback,
-  }) {
-    if (RegExp(r'[\u0900-\u097f]').hasMatch(question)) {
-      return 'hi';
-    }
-    if (RegExp(r'[a-zA-Z]').hasMatch(question)) {
-      final words = RegExp(r'[a-z]+')
-          .allMatches(question.toLowerCase())
-          .map((m) => m.group(0)!)
-          .toList();
-      final hits = words.where(RagConfig.hinglishMarkers.contains).length;
-      if (hits >= 2 || (hits == 1 && words.length <= 4)) {
-        return 'hinglish';
-      }
-      return 'en';
-    }
-    return fallback;
-  }
-
-  static bool _looksLikeFollowUp(String question) {
-    final words = question.trim().split(RegExp(r'\s+'));
-    if (words.length > 8) return false;
-    final low = question.toLowerCase();
-    // Require an explicit pronoun or continuation cue so short standalone
-    // off-topic queries (like "best pizza recipe") never inherit old history.
-    return RegExp(
-      r'\b(that|this|it|they|them|he|she|more|else|again|simply|simple|'
-      r'example|detail|elaborate|explain|meaning|why|how\s+so|what\s+about|'
-      r'iska|uska|isse|usse|aur|phir|samjhao|matlab|fir)\b',
-    ).hasMatch(low);
-  }
-
-  static bool _isPersonLookup(String question) {
-    final lower = question.trim().toLowerCase();
-    return RegExp(
-      r'^(?:who\s+(?:is|was)\b|tell\s+me\s+about\b|about\b)|'
-      r'\b(?:kaun|kon)\s+(?:hai|tha|the)\b|कौन\s+(?:है|हैं|था|थे)',
-      caseSensitive: false,
-    ).hasMatch(lower);
-  }
-
-  static List<RagHistoryTurn> _extractRecentHistory(
-    List<RagMessage> messages, {
-    int limit = 3,
-  }) {
-    final turns = <RagHistoryTurn>[];
-    for (var i = 0; i + 1 < messages.length; i++) {
-      final userMsg = messages[i];
-      final assistantMsg = messages[i + 1];
-      // Skip guardrail/abstention replies (they carry no citations) so blocked
-      // turns never pollute future retrieval or LLM conversation context.
-      if (userMsg.isUser &&
-          !assistantMsg.isUser &&
-          assistantMsg.text.trim().isNotEmpty &&
-          (assistantMsg.citations.isNotEmpty ||
-              assistantMsg.citationRefs.isNotEmpty)) {
-        turns.add((question: userMsg.text, answer: assistantMsg.text));
-        i++;
-      }
-    }
-    if (turns.length <= limit) return turns;
-    return turns.sublist(turns.length - limit);
-  }
-
-  static Map<String, CachedRagEntry> _putCache(
-    Map<String, CachedRagEntry> current,
-    String key,
-    CachedRagEntry entry,
-  ) {
-    final next = <String, CachedRagEntry>{...current}..remove(key);
-    next[key] = entry;
-    while (next.length > _maxCacheEntries) {
-      next.remove(next.keys.first);
-    }
-    return next;
   }
 
   FutureOr<void> _onClearChat(ClearRagChat event, Emitter<RagState> emit) {
@@ -656,38 +560,6 @@ class RagBloc extends HydratedBloc<RagEvent, RagState> {
         answerCache: nextCache,
       ),
     );
-  }
-
-  static (List<RagSession>, String) _upsertSession({
-    required List<RagSession> sessions,
-    required String? activeId,
-    required List<RagMessage> messages,
-  }) {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final id = activeId ?? '$now';
-    final firstUser = messages.cast<RagMessage?>().firstWhere(
-          (m) => m?.isUser ?? false,
-          orElse: () => null,
-        );
-    final rawTitle = firstUser?.text.trim() ?? 'New Chat';
-    final title =
-        rawTitle.length > 42 ? '${rawTitle.substring(0, 42)}...' : rawTitle;
-
-    final updated = RagSession(
-      id: id,
-      title: title,
-      updatedAtMs: now,
-      messages: List<RagMessage>.of(messages),
-    );
-
-    final next = <RagSession>[
-      updated,
-      ...sessions.where((s) => s.id != id),
-    ];
-    if (next.length > _maxSessions) {
-      next.removeRange(_maxSessions, next.length);
-    }
-    return (next, id);
   }
 
   Future<void> _onSetLlmEngine(

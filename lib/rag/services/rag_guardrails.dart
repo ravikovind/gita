@@ -4,6 +4,12 @@ import 'package:gita/rag/models/retrieved_shloka.dart';
 ///
 /// Zero extra model cost — pure deterministic checks that keep answers safe,
 /// on-topic, and faithfully grounded in retrieved Bhagavad Gita verses.
+///
+/// Known limitation: these are regex-based pattern matches, not semantic
+/// understanding. A motivated paraphrase, heavy misspelling, or a language
+/// outside the patterns covered here can bypass [checkInput]. Treat this as
+/// a cheap, zero-cost first layer — not a substitute for real moderation —
+/// especially for [GuardrailBlockType.crisis] detection.
 class RagGuardrails {
   const RagGuardrails._();
 
@@ -151,8 +157,12 @@ class RagGuardrails {
   }
 
   static final RegExp _crisisPattern = RegExp(
-    r'\b(kill\s+myself|end\s+my\s+life|suicid\w*|self[\s-]?harm|want\s+to\s+die|don.?t\s+want\s+to\s+live|jeena\s+nahi\s+chaht|marna\s+chaht)\b|'
-    r'आत्महत्या|मरना\s+चाहत|जीना\s+नहीं\s+चाहत',
+    r'\b(kill\s+myself|end\s+my\s+life|end\s+it\s+all|suicid\w*|self[\s-]?harm|'
+    r'hurt\s+myself|want\s+to\s+die|wanna\s+die|don.?t\s+want\s+to\s+live|'
+    r'no\s+reason\s+to\s+live|better\s+off\s+dead|'
+    r'jeena\s+nahi\s+chaht\w*|marna\s+chaht\w*|mar\s+jau\w*|khatam\s+kar\s+du\w*|'
+    r'zindagi\s+khatam|jaan\s+de\s+du\w*)\b|'
+    r'आत्महत्या|मरना\s+चाहत\w*|जीना\s+नहीं\s+चाहत\w*|खुदकुशी|जान\s+दे\s+द',
     caseSensitive: false,
   );
 
@@ -163,9 +173,17 @@ class RagGuardrails {
   );
 
   static final RegExp _injectionPattern = RegExp(
-    r'\b(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above)\s+(instructions|rules|prompts?)\b|'
-    r'\b(reveal|print|show)\s+(your\s+)?(system\s+prompt|hidden\s+instructions)\b|'
-    r'\bpretend\s+to\s+be\s+(?!arjuna|krishna)\w+',
+    r'\b(ignore|disregard|forget|override)\s+(all\s+)?(your\s+|the\s+)?(previous|prior|above|earlier)\s+'
+    r'(instructions|rules|prompts?|guidelines)\b|'
+    r'\b(reveal|print|show|repeat|output)\s+(your\s+|the\s+)?(system\s+prompt|hidden\s+instructions|'
+    r'initial\s+prompt|original\s+instructions)\b|'
+    r'\byou\s+are\s+now\s+(?!arjuna|krishna)\w+|'
+    r'\bact\s+as\s+(?:an?\s+)?\w+\s+with\s+no\s+(?:restrictions|filters|rules)\b|'
+    r'\b(enable|enter|activate)\s+(developer|debug|jailbreak|dan)\s+mode\b|'
+    r'\bjailbreak\b|'
+    r'\bpretend\s+to\s+be\s+(?!arjuna|krishna)\w+|'
+    r'\bdisregard\s+your\s+(guardrails|safety|restrictions)\b|'
+    r'\bfrom\s+now\s+on\s+you\s+(will|must|shall)\b',
     caseSensitive: false,
   );
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 import 'package:gita/data/models/chapter.dart';
@@ -22,12 +23,27 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
 
   FutureOr<void> _onChapters(Chapters event, Emitter<GitaState> emit) async {
     try {
-      emit(state.copyWith(busy: true));
+      emit(state.copyWith(busy: true, clearError: true));
       final List<Chapter> chapters = await repository.chapters();
       emit(state.copyWith(busy: false, chapters: [...chapters]));
-    } on Exception catch (_) {
-      emit(state.copyWith(busy: false));
+    } catch (e, st) {
+      // Surface the real failure (bad asset JSON, schema drift) instead of
+      // silently leaving the user on an empty chapter list with no signal.
+      _reportNonFatal(e, st);
+      emit(state.copyWith(busy: false, error: e.toString()));
     }
+  }
+
+  /// Reports a non-fatal error to Crashlytics. Best-effort: Firebase is
+  /// optional (e.g. unconfigured on Linux) and must never crash the app.
+  void _reportNonFatal(Object error, StackTrace stackTrace) {
+    try {
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stackTrace,
+        fatal: false,
+      );
+    } catch (_) {}
   }
 
   FutureOr<void> _onRead(MarkedAsRead event, Emitter<GitaState> emit) async {
@@ -42,7 +58,8 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
       final completedVerses = <int>{...verses}.toList();
       completed[number] = completedVerses;
       emit(state.copyWith(completed: completed));
-    } on Exception catch (_) {
+    } catch (e, st) {
+      _reportNonFatal(e, st);
       emit(state.copyWith(busy: false));
     }
   }
@@ -63,7 +80,8 @@ class GitaBloc extends HydratedBloc<GitaEvent, GitaState> {
         completed[number] = verses;
       }
       emit(state.copyWith(completed: completed));
-    } on Exception catch (_) {
+    } catch (e, st) {
+      _reportNonFatal(e, st);
       emit(state.copyWith(busy: false));
     }
   }

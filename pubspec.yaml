@@ -36,6 +36,7 @@ dependencies:
   material_ui: ^1.14.0
   flutter_edge_ai: ^2.9.5
   flutter_edge_ai_llama: ^0.7.0
+  flutter_secure_storage: ^10.0.0 # per-device key for local storage encryption
 
   flutter_tts: any
   flutter_edge_ai_litertlm: ^1.25.1
@@ -48,6 +49,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   icons_launcher: ^3.1.0
   package_rename: ^1.10.1
+  bloc_test: ^10.0.0 # for testing GitaBloc/RagBloc
 
 flutter:
   uses-material-design: true

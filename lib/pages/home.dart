@@ -29,6 +29,15 @@ class HomePage extends StatelessWidget {
         ),
         actions: [
           IconButton.outlined(
+            tooltip: 'Verse Reels',
+            onPressed: () => context.pushNamed(
+              kReelsRoute,
+            ),
+            icon: const Icon(
+              LucideIcons.clapperboard,
+            ),
+          ),
+          IconButton.outlined(
             onPressed: () => context.pushNamed(
               kSettingsRoute,
             ),

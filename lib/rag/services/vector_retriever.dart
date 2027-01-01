@@ -16,6 +16,18 @@ class VectorRetriever {
   int get version => _version;
   String? get modelId => _modelId;
 
+  /// Embedding model family this vector index is compatible with for query
+  /// comparison. Golden rule: never compare query vectors against an index
+  /// built with a different embedding model family (e.g. never mix Granite
+  /// with EmbeddingGemma) — pinned here as a single source of truth so the
+  /// string can't silently drift out of sync between this loader and the
+  /// query-time compatibility check in [RagBloc].
+  static const String compatibleEmbeddingModelPrefix = 'embeddinggemma-2';
+
+  /// Whether [modelId] belongs to the supported embedding model family.
+  bool get isCompatibleEmbeddingModel =>
+      (_modelId ?? '').toLowerCase().contains(compatibleEmbeddingModelPrefix);
+
   /// Parses binary `embeddings.bin` (v1) or `embeddings_v2.bin` (v2) bytes.
   void loadFromBytes(Uint8List bytes) {
     _entries.clear();

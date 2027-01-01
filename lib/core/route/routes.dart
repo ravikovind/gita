@@ -9,4 +9,5 @@ const kTermsAndConditionsRoute = 'terms-and-conditions';
 const kAboutUsRoute = 'about-us';
 const kContactUsRoute = 'contact-us';
 const kDownloadRoute = 'download';
+const kReelsRoute = 'reels';
 

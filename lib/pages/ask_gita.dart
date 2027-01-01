@@ -16,6 +16,7 @@ import 'package:gita/rag/services/llm_engine.dart';
 import 'package:gita/rag/services/rag_prompt_builder.dart';
 import 'package:gita/rag/services/voice_input_service.dart';
 import 'package:gita/rag/services/voice_output_service.dart';
+import 'package:gita/widgets/share_card_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -737,7 +738,17 @@ class _EmptyPromptView extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
+            Text(
+              isHindi ? 'आज आप कैसा महसूस कर रहे हैं?' : 'How are you feeling today?',
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            _MoodChips(isHindi: isHindi, onSelectPrompt: onSelectPrompt),
+            const SizedBox(height: 24),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -754,6 +765,95 @@ class _EmptyPromptView extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Mood {
+  const _Mood({
+    required this.icon,
+    required this.labelEn,
+    required this.labelHi,
+    required this.promptEn,
+    required this.promptHi,
+  });
+
+  final IconData icon;
+  final String labelEn;
+  final String labelHi;
+  final String promptEn;
+  final String promptHi;
+}
+
+const _moods = <_Mood>[
+  _Mood(
+    icon: LucideIcons.cloud_rain,
+    labelEn: 'Anxious',
+    labelHi: 'चिंतित',
+    promptEn:
+        "I'm feeling anxious and overwhelmed. What does the Gita say about finding peace?",
+    promptHi: 'मैं चिंतित और बेचैन महसूस कर रहा हूँ। गीता शांति पाने के बारे में क्या कहती है?',
+  ),
+  _Mood(
+    icon: LucideIcons.flame,
+    labelEn: 'Angry',
+    labelHi: 'क्रोधित',
+    promptEn:
+        "I'm struggling with anger. How does Krishna advise us to control anger?",
+    promptHi: 'मुझे गुस्सा नियंत्रित करने में कठिनाई हो रही है। कृष्ण क्रोध पर नियंत्रण के बारे में क्या सलाह देते हैं?',
+  ),
+  _Mood(
+    icon: LucideIcons.compass,
+    labelEn: 'Lost',
+    labelHi: 'भ्रमित',
+    promptEn:
+        'I feel lost and unsure about my path. What guidance does the Gita give on finding purpose?',
+    promptHi: 'मुझे अपने मार्ग को लेकर उलझन है। गीता जीवन का उद्देश्य खोजने पर क्या मार्गदर्शन देती है?',
+  ),
+  _Mood(
+    icon: LucideIcons.heart,
+    labelEn: 'Grateful',
+    labelHi: 'आभारी',
+    promptEn:
+        "I'm feeling grateful today. What does the Gita say about gratitude and contentment?",
+    promptHi: 'मैं आज आभारी महसूस कर रहा हूँ। गीता कृतज्ञता और संतोष के बारे में क्या कहती है?',
+  ),
+  _Mood(
+    icon: LucideIcons.heart_handshake,
+    labelEn: 'Grieving',
+    labelHi: 'शोकाकुल',
+    promptEn:
+        'I am grieving a loss. What does Krishna teach about dealing with grief and loss?',
+    promptHi: 'मुझे किसी की हानि का दुख है। कृष्ण दुख से निपटने के बारे में क्या सिखाते हैं?',
+  ),
+];
+
+class _MoodChips extends StatelessWidget {
+  const _MoodChips({
+    required this.isHindi,
+    required this.onSelectPrompt,
+  });
+
+  final bool isHindi;
+  final ValueChanged<String> onSelectPrompt;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: _moods
+          .map(
+            (mood) => ActionChip(
+              avatar: Icon(mood.icon, size: 16),
+              label: Text(isHindi ? mood.labelHi : mood.labelEn),
+              onPressed: () => onSelectPrompt(
+                isHindi ? mood.promptHi : mood.promptEn,
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }
@@ -881,6 +981,8 @@ class _MessageBubble extends StatelessWidget {
     );
   }
 }
+
+enum _ShareAction { image, text }
 
 class _CitationsAndActions extends StatefulWidget {
   const _CitationsAndActions({
@@ -1019,16 +1121,32 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                   color: colors.onSurfaceVariant,
                 ),
               ),
-              IconButton(
+              PopupMenuButton<_ShareAction>(
                 tooltip: 'Share',
-                visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
+                icon: Icon(
+                  LucideIcons.share,
+                  size: 15,
+                  color: colors.onSurfaceVariant,
                 ),
-                onPressed: () async {
+                onSelected: (action) async {
                   final refs = citations.map((c) => c.citation).join(', ');
+
+                  if (action == _ShareAction.image) {
+                    await ShareCardSheet.show(
+                      context,
+                      reference: refs.isEmpty ? 'Gita AI' : refs,
+                      sanskrit: widget.message.text.trim(),
+                      translation: citations.isEmpty
+                          ? ''
+                          : citations.first.shloka.shlok ?? '',
+                      footer: 'Shared via Gita AI',
+                      fileName: 'gita-ai-answer.png',
+                      shareText: 'https://shrimadbhagavadgita.web.app',
+                    );
+                    return;
+                  }
+
                   final shareText = [
                     widget.message.text.trim(),
                     if (refs.isNotEmpty) '',
@@ -1055,11 +1173,28 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                     ShareParams(text: shareText, subject: 'Gita AI'),
                   );
                 },
-                icon: Icon(
-                  LucideIcons.share,
-                  size: 15,
-                  color: colors.onSurfaceVariant,
-                ),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    value: _ShareAction.image,
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.image),
+                        SizedBox(width: 12.0),
+                        Text('Share as image'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _ShareAction.text,
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.type),
+                        SizedBox(width: 12.0),
+                        Text('Share as text'),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ],

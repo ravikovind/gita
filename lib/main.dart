@@ -10,7 +10,7 @@ import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
 import 'package:flutter_edge_ai_llama/flutter_edge_ai_llama.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:gita/core/route/router.dart';
-import 'package:gita/core/utils/contants.dart';
+import 'package:gita/core/utils/hydrated_cipher.dart';
 import 'package:gita/core/utils/storage_cleanup_stub.dart'
     if (dart.library.io) 'package:gita/core/utils/storage_cleanup_io.dart';
 import 'package:gita/core/utils/theme.dart';
@@ -46,24 +46,36 @@ Future<void> main() async {
 }
 
 Future<void> _initHydratedStorage() async {
-  final key = sha256.convert(utf8.encode(kPassword)).bytes;
-  final cipher = HydratedAesCipher(key);
-
   if (kIsWeb) {
+    // Web has no OS keychain for FlutterSecureStorage to anchor a per-device
+    // secret to (its backing store is already origin-scoped localStorage,
+    // equally readable via devtools regardless of the cipher password), so
+    // it keeps the password it always used.
+    final key = sha256.convert(utf8.encode(kLegacyCipherPassword)).bytes;
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory: HydratedStorageDirectory.web,
-      encryptionCipher: cipher,
+      encryptionCipher: HydratedAesCipher(key),
     );
     return;
   }
 
-  final dir = defaultTargetPlatform == TargetPlatform.linux
+  final isLinux = defaultTargetPlatform == TargetPlatform.linux;
+  final dir = isLinux
       ? await getApplicationSupportDirectory()
       : await getApplicationDocumentsDirectory();
   if (!await dir.exists()) {
     await dir.create(recursive: true);
   }
   final dirPath = dir.path;
+  // Linux (incl. the Snap Store build) is excluded from the new per-device
+  // secret: flutter_secure_storage needs libsecret there, and under the
+  // Snap's strict confinement it also needs a password-manager-service
+  // plug wired up — without it, writes fail silently and every launch
+  // would mint a fresh password, wiping the user's saved box each session.
+  final password = isLinux
+      ? kLegacyCipherPassword
+      : await resolveCipherPassword(dirPath);
+  final cipher = HydratedAesCipher(sha256.convert(utf8.encode(password)).bytes);
   try {
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory: HydratedStorageDirectory(dirPath),

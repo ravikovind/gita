@@ -33,3 +33,8 @@ parts:
     source: build/linux/x64/release/bundle
     stage-packages:
       - libvulkan1
+      # Runtime dependency of the flutter_secure_storage_linux plugin
+      # (linked at build time even though the app's own code never calls
+      # it on Linux) — without this the binary fails to load inside the
+      # strict snap's confined library search path.
+      - libsecret-1-0

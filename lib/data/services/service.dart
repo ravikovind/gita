@@ -20,8 +20,14 @@ class Service {
       ]);
       final result = await foundation.compute(_computeChapters, contents);
       return result;
-    } on Exception catch (_) {
-      throw Exception('Chapters not found!');
+    } catch (e, st) {
+      // Preserve the real cause (bad JSON, missing/renamed asset, schema
+      // drift) instead of masking it behind a generic message — the caller
+      // (GitaBloc) reports this to Crashlytics and needs the original error.
+      Error.throwWithStackTrace(
+        Exception('Failed to load Gita chapters: $e'),
+        st,
+      );
     }
   }
 
@@ -29,6 +35,8 @@ class Service {
     final chaptersJson = convert.jsonDecode(contents[0]) as List<dynamic>;
     final shlokasJson = convert.jsonDecode(contents[1]) as List<dynamic>;
     final commentaryJson = convert.jsonDecode(contents[2]) as List<dynamic>;
+
+    Service.validateShape(chaptersJson, shlokasJson, commentaryJson);
 
     final shlokasByChapter = <int, List<dynamic>>{
       for (final ch in shlokasJson)
@@ -58,5 +66,60 @@ class Service {
 
       return Chapter.fromJson(chapterMap);
     }).toList();
+  }
+
+  /// Validates the structural shape of the three bundled `gita/*.json`
+  /// assets before they are merged into [Chapter] objects. A malformed edit
+  /// to any of these files (renamed key, dropped chapter, wrong type) fails
+  /// loudly here instead of silently shipping a chapter with zero verses.
+  static void validateShape(
+    List<dynamic> chaptersJson,
+    List<dynamic> shlokasJson,
+    List<dynamic> commentaryJson,
+  ) {
+    if (chaptersJson.isEmpty) {
+      throw const FormatException('gita/chapters.json has no chapters.');
+    }
+
+    final shlokaChapterNumbers = <int>{};
+    for (final ch in shlokasJson) {
+      if (ch is! Map ||
+          ch['chapter_number'] is! int ||
+          ch['shlokas'] is! List) {
+        throw FormatException(
+          'gita/shlokas.json entry is missing chapter_number or shlokas: $ch',
+        );
+      }
+      shlokaChapterNumbers.add(ch['chapter_number'] as int);
+    }
+
+    for (final ch in commentaryJson) {
+      if (ch is! Map ||
+          ch['chapter_number'] is! int ||
+          ch['shlokas'] is! List) {
+        throw FormatException(
+          'gita/commentary.json entry is missing chapter_number or '
+          'shlokas: $ch',
+        );
+      }
+    }
+
+    for (final e in chaptersJson) {
+      if (e is! Map) {
+        throw FormatException('gita/chapters.json entry is not an object: $e');
+      }
+      final chapterNumber = e['chapter_number'];
+      if (chapterNumber is! int) {
+        throw FormatException(
+          'gita/chapters.json entry has a non-integer chapter_number: $e',
+        );
+      }
+      if (!shlokaChapterNumbers.contains(chapterNumber)) {
+        throw FormatException(
+          'Chapter $chapterNumber has no matching entry in '
+          'gita/shlokas.json — it would silently render with zero verses.',
+        );
+      }
+    }
   }
 }
