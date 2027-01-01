@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -9,8 +11,6 @@ import 'package:gita/rag/services/voice_output_service.dart';
 import 'package:gita/widgets/share_card_sheet.dart';
 import 'package:go_router/go_router.dart';
 
-const _reelDuration = Duration(seconds: 10);
-
 String _sanskritOf(Shloka shloka) => (shloka.shlok ?? '').trim();
 
 String _translationOf(Shloka shloka, Locale locale) {
@@ -18,6 +18,21 @@ String _translationOf(Shloka shloka, Locale locale) {
       ? (shloka.htsrsd ?? shloka.htstma ?? shloka.etsga ?? '')
       : (shloka.etsga ?? shloka.etssa ?? shloka.englishmeaning ?? '');
   return text.trim();
+}
+
+/// Enough time to read the Sanskrit and the translation at a comfortable
+/// pace, not a fixed clock: longer verses get more time on screen.
+/// ~2 words/sec reading speed, plus a random 2-6s buffer so narration
+/// (whose actual duration we don't know ahead of time) isn't cut off
+/// mid-sentence, clamped so short verses don't flash by and long ones
+/// don't stall the feed.
+Duration _autoAdvanceDurationFor(String sanskrit, String translation) {
+  int wordCount(String text) =>
+      text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+  final words = wordCount(sanskrit) + wordCount(translation);
+  final buffer = 2 + Random().nextInt(5); // 2-6s inclusive
+  final seconds = (words / 2.0 + buffer).clamp(8, 36);
+  return Duration(seconds: seconds.round());
 }
 
 class _ReelItem {
@@ -133,7 +148,7 @@ class _ReelCardState extends State<_ReelCard>
   )..repeat(reverse: true);
   late final AnimationController _progress = AnimationController(
     vsync: this,
-    duration: _reelDuration,
+    duration: const Duration(seconds: 10),
   )..addStatusListener((status) {
       if (status == AnimationStatus.completed) widget.onFinished();
     });
@@ -155,10 +170,12 @@ class _ReelCardState extends State<_ReelCard>
 
   void _play() {
     _paused = false;
+    final sanskrit = _sanskritOf(widget.item.shloka);
+    final translation = _translationOf(widget.item.shloka, widget.locale);
     _progress
+      ..duration = _autoAdvanceDurationFor(sanskrit, translation)
       ..reset()
       ..forward();
-    final translation = _translationOf(widget.item.shloka, widget.locale);
     if (translation.isNotEmpty) {
       widget.voiceOutput.toggleSpeak(
         translation,
