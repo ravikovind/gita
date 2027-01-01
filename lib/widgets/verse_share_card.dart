@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:gita/core/utils/sentence_truncate.dart';
 
 /// Fixed-size (1080x1350) branded card rendered off-screen and captured
 /// via [RepaintBoundary] to produce a shareable PNG. Size/aspect ratio
@@ -10,6 +11,7 @@ class VerseShareCard extends StatelessWidget {
     required this.sanskrit,
     required this.translation,
     required this.footer,
+    this.isHindi = false,
   });
 
   /// e.g. "Chapter 2 · Verse 47"
@@ -19,6 +21,7 @@ class VerseShareCard extends StatelessWidget {
 
   /// e.g. "Gita AI"
   final String footer;
+  final bool isHindi;
 
   static const Size size = Size(1080, 1350);
 
@@ -26,6 +29,9 @@ class VerseShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final shownSanskrit = truncateAtSentence(sanskrit, maxChars: 200);
+    final shownTranslation = truncateAtSentence(translation, maxChars: 320);
+    final wasCut = shownSanskrit.truncated || shownTranslation.truncated;
 
     return SizedBox.fromSize(
       size: size,
@@ -83,7 +89,7 @@ class VerseShareCard extends StatelessWidget {
                   ),
                   const Spacer(flex: 2),
                   Text(
-                    sanskrit,
+                    shownSanskrit.text,
                     textAlign: TextAlign.center,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
@@ -101,7 +107,7 @@ class VerseShareCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
                   Text(
-                    translation,
+                    shownTranslation.text,
                     textAlign: TextAlign.center,
                     maxLines: 8,
                     overflow: TextOverflow.ellipsis,
@@ -110,6 +116,17 @@ class VerseShareCard extends StatelessWidget {
                       height: 1.4,
                     ),
                   ),
+                  if (wasCut) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      isHindi ? 'पूरा श्लोक ऐप में पढ़ें' : 'Read the full verse in the app',
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                   const Spacer(flex: 3),
                   Text(
                     footer,

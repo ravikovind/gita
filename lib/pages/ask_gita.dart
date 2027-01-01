@@ -1143,6 +1143,7 @@ class _CitationsAndActionsState extends State<_CitationsAndActions> {
                       footer: 'Shared via Gita AI',
                       fileName: 'gita-ai-answer.png',
                       shareText: 'https://shrimadbhagavadgita.web.app',
+                      isHindi: widget.isHindi,
                     );
                     return;
                   }

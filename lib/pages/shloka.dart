@@ -106,6 +106,7 @@ class ShlokaPage extends StatelessWidget {
                   footer: 'Shared via Gita AI',
                   fileName: 'gita-$number-$verse.png',
                   shareText: url,
+                  isHindi: locale.languageCode == 'hi',
                 );
                 return;
               }

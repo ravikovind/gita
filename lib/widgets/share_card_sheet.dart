@@ -13,6 +13,7 @@ class ShareCardSheet extends StatefulWidget {
     required this.footer,
     required this.fileName,
     this.shareText,
+    this.isHindi = false,
   });
 
   final String reference;
@@ -20,6 +21,7 @@ class ShareCardSheet extends StatefulWidget {
   final String translation;
   final String footer;
   final String fileName;
+  final bool isHindi;
 
   /// Optional caption/link included alongside the image where supported.
   final String? shareText;
@@ -32,6 +34,7 @@ class ShareCardSheet extends StatefulWidget {
     required String footer,
     required String fileName,
     String? shareText,
+    bool isHindi = false,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -44,6 +47,7 @@ class ShareCardSheet extends StatefulWidget {
         footer: footer,
         fileName: fileName,
         shareText: shareText,
+        isHindi: isHindi,
       ),
     );
   }
@@ -108,6 +112,7 @@ class _ShareCardSheetState extends State<ShareCardSheet> {
                         sanskrit: widget.sanskrit,
                         translation: widget.translation,
                         footer: widget.footer,
+                        isHindi: widget.isHindi,
                       ),
                     ),
                   ),

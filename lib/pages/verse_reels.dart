@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:gita/core/route/routes.dart';
+import 'package:gita/core/utils/sentence_truncate.dart';
 import 'package:gita/data/models/chapter.dart';
 import 'package:gita/data/models/shloka.dart';
 import 'package:gita/gita/gita_bloc.dart';
@@ -297,6 +298,10 @@ class _ReelCardState extends State<_ReelCard>
     final verse = shloka.verseNumber ?? 0;
     final sanskrit = _sanskritOf(shloka);
     final translation = _translationOf(shloka, widget.locale);
+    final isHindi = widget.locale.languageCode == 'hi';
+    final shownSanskrit = truncateAtSentence(sanskrit, maxChars: 160);
+    final shownTranslation = truncateAtSentence(translation, maxChars: 260);
+    final wasCut = shownSanskrit.truncated || shownTranslation.truncated;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -356,8 +361,10 @@ class _ReelCardState extends State<_ReelCard>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    sanskrit,
+                    shownSanskrit.text,
                     textAlign: TextAlign.center,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -366,7 +373,7 @@ class _ReelCardState extends State<_ReelCard>
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    translation,
+                    shownTranslation.text,
                     textAlign: TextAlign.center,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
@@ -375,6 +382,27 @@ class _ReelCardState extends State<_ReelCard>
                           height: 1.4,
                         ),
                   ),
+                  if (wasCut)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: TextButton(
+                        onPressed: () => context.pushNamed(
+                          kVerseRoute,
+                          pathParameters: {
+                            'chapter': number.toString(),
+                            'verse': verse.toString(),
+                          },
+                        ),
+                        child: Text(
+                          isHindi ? 'पढ़ें' : 'Read more',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ),
                   const Spacer(flex: 2),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -416,6 +444,7 @@ class _ReelCardState extends State<_ReelCard>
                           fileName: 'gita-reel-$number-$verse.png',
                           shareText:
                               'https://shrimadbhagavadgita.web.app/chapter/$number/verse/$verse',
+                          isHindi: isHindi,
                         ),
                       ),
                       TextButton.icon(
